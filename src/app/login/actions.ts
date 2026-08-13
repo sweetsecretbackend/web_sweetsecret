@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth";
 const ERROR_TRANSLATIONS: Record<string, string> = {
   "Invalid email or password": "Email o contraseña incorrectos.",
   "Email not verified":
-    "Tenés que confirmar tu email antes de iniciar sesión. Revisá tu bandeja de entrada.",
+    "Tienes que confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.",
   "User already exists": "Ya existe una cuenta con ese email.",
 };
 
@@ -54,7 +54,7 @@ export async function signup(formData: FormData) {
 
   redirect(
     `/login?message=${encodeURIComponent(
-      "Te enviamos un correo para confirmar tu cuenta. Revisá tu bandeja de entrada (y spam) antes de iniciar sesión.",
+      "Te enviamos un correo para confirmar tu cuenta. Revisa tu bandeja de entrada (y spam) antes de iniciar sesión.",
     )}`,
   );
 }

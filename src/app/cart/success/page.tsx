@@ -43,7 +43,7 @@ export default async function CheckoutSuccessPage({
             No pudimos confirmar tu pago
           </h1>
           <p className="text-[#6b5f52]">
-            Si crees que es un error, volvé a intentarlo desde tu carrito.
+            Si crees que es un error, vuelve a intentarlo desde tu carrito.
           </p>
         </>
       )}

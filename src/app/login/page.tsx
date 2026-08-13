@@ -44,6 +44,9 @@ export default async function LoginPage({
             className="rounded-lg border border-[#dfd4cb] px-3 py-2.5 text-[#40382d] outline-none focus:border-[#d99188]"
           />
         </label>
+        <Link href="/forgot-password" className="self-end text-sm text-[#8a543c] underline">
+          ¿Olvidaste tu contraseña?
+        </Link>
         <button
           type="submit"
           className="mt-2 h-[46px] rounded-lg bg-[#d99188] text-sm font-semibold text-white transition hover:bg-[#c97e74]"
