@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Better Auth core schema ---
+// https://www.better-auth.com/docs/adapters/prisma
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  isAdmin       Boolean   @default(false)
+
+  sessions         Session[]
+  accounts         Account[]
+  orders           Order[]
+  shippingAddress  ShippingAddress?
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+// --- App schema ---
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?  @map("image_url")
+  stock       Int      @default(0)
+  isActive    Boolean  @default(true) @map("is_active")
+  category    String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  orderItems OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id                      String   @id @default(uuid())
+  userId                  String   @map("user_id")
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status                  String
+  total                   Decimal  @db.Decimal(10, 2)
+  stripeCheckoutSessionId String?  @unique @map("stripe_checkout_session_id")
+  shippingFullName        String?  @map("shipping_full_name")
+  shippingPhone           String?  @map("shipping_phone")
+  shippingAddress         String?  @map("shipping_address")
+  shippingPostalCode      String?  @map("shipping_postal_code")
+  shippingCity            String?  @map("shipping_city")
+  shippingProvince        String?  @map("shipping_province")
+  shippingCountry         String?  @map("shipping_country")
+  shippingCost            Decimal? @db.Decimal(10, 2) @map("shipping_cost")
+  paymentCardBrand        String?  @map("payment_card_brand")
+  paymentCardLast4        String?  @map("payment_card_last4")
+  notes                   String?
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  items OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String  @map("order_id")
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2) @map("unit_price")
+
+  @@map("order_items")
+}
+
+model ShippingAddress {
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String   @map("full_name")
+  phone      String
+  address    String
+  postalCode String   @map("postal_code")
+  city       String
+  province   String
+  country    String   @default("España")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("shipping_addresses")
+}
