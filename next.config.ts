@@ -1,0 +1,24 @@
+import type { NextConfig } from "next";
+
+const r2PublicHostname = process.env.R2_PUBLIC_URL
+  ? new URL(process.env.R2_PUBLIC_URL).hostname
+  : undefined;
+
+const nextConfig: NextConfig = {
+  // Allows testing the dev server from other devices on the local network
+  // (e.g. a phone) without Next.js blocking hot-reload/client assets as
+  // cross-origin requests.
+  allowedDevOrigins: ["192.168.56.1"],
+  images: {
+    remotePatterns: [
+      // Default Cloudflare R2 public bucket domain.
+      { protocol: "https", hostname: "*.r2.dev" },
+      // Custom domain, if R2_PUBLIC_URL points to one instead.
+      ...(r2PublicHostname
+        ? [{ protocol: "https" as const, hostname: r2PublicHostname }]
+        : []),
+    ],
+  },
+};
+
+export default nextConfig;
