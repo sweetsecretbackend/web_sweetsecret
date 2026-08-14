@@ -137,7 +137,7 @@ export default async function CatalogPage({
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="max-w-[18ch] font-[family-name:var(--font-cormorant)] text-3xl font-semibold text-[#423a2c] sm:text-4xl">
-              Encuentra la caja perfecta para cada ocasión.
+              Encuentra el regalo perfecto para cada ocasión.
             </h2>
             {categories.length > 0 && (
               <div className="flex flex-wrap gap-2">

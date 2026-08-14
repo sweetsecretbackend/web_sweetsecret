@@ -10,7 +10,7 @@ export function AuthSplitLayout({
 }) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
-      <div className="relative hidden overflow-hidden rounded-r-[180px_70%] md:block md:w-[42%]">
+      <div className="relative hidden overflow-hidden rounded-r-[180px_70%] md:block md:w-[46%]">
         <Image
           src={imageSrc}
           alt="Productos Sweet Secret"
@@ -21,7 +21,7 @@ export function AuthSplitLayout({
         />
       </div>
 
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-16">
+      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-16">
         {children}
       </div>
     </div>

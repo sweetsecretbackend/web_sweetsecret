@@ -52,11 +52,10 @@ export async function signup(formData: FormData) {
     redirect(`/signup?error=${encodeURIComponent(errorMessage(err))}`);
   }
 
-  redirect(
-    `/login?message=${encodeURIComponent(
-      "Te enviamos un correo para confirmar tu cuenta. Revisa tu bandeja de entrada (y spam) antes de iniciar sesión.",
-    )}`,
-  );
+  // With email verification disabled (see src/lib/auth.ts), signUpEmail
+  // already opens a session, so the user is logged in immediately.
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 export async function logout() {

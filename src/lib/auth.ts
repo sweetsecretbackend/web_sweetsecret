@@ -8,14 +8,18 @@ export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
-    // No login is allowed until the address is confirmed via email.
-    requireEmailVerification: true,
+    // Temporarily disabled: Resend is still on the sandbox domain
+    // (onboarding@resend.dev), which only delivers to the Resend account
+    // owner's own inbox, so real signups would never receive the email and
+    // get locked out. Re-enable both this and emailVerification.sendOnSignUp
+    // below once a verified sending domain is set via RESEND_FROM_EMAIL.
+    requireEmailVerification: false,
     sendResetPassword: async ({ user, url }) => {
       await sendResetPasswordEmail(user.email, url);
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: false,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendVerificationEmail(user.email, url);
