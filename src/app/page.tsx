@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { serializeProduct } from "@/lib/serialize";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { SortSelect } from "@/components/SortSelect";
+import { HeroCarousel } from "@/components/HeroCarousel";
 
 const PAGE_SIZE = 12;
 
@@ -19,32 +20,65 @@ type SortKey = keyof typeof SORTS;
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; page?: string }>;
+  searchParams: Promise<{ sort?: string; page?: string; category?: string }>;
 }) {
   const params = await searchParams;
   const sort: SortKey = params.sort && params.sort in SORTS
     ? (params.sort as SortKey)
     : "newest";
+  const category = params.category?.trim() || "";
   const page = Math.max(1, Number(params.page) || 1);
   const from = (page - 1) * PAGE_SIZE;
 
+  const where: Prisma.ProductWhereInput = {
+    isActive: true,
+    ...(category ? { category } : {}),
+  };
+
   let products: Prisma.ProductGetPayload<object>[];
   let total: number;
+  let categories: string[];
+  let heroItems: { imageUrl: string; name: string; note: string | null; category: string | null }[];
   let error: string | null = null;
 
   try {
-    [products, total] = await Promise.all([
+    const [productsResult, totalResult, categoryRows, heroProducts] = await Promise.all([
       db.product.findMany({
-        where: { isActive: true },
+        where,
         orderBy: SORTS[sort],
         skip: from,
         take: PAGE_SIZE,
       }),
-      db.product.count({ where: { isActive: true } }),
+      db.product.count({ where }),
+      db.product.findMany({
+        where: { isActive: true, category: { not: null } },
+        select: { category: true },
+        distinct: ["category"],
+        orderBy: { category: "asc" },
+      }),
+      db.product.findMany({
+        where: { isActive: true, imageUrl: { not: null } },
+        select: { imageUrl: true, name: true, note: true, category: true },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+      }),
     ]);
+    products = productsResult;
+    total = totalResult;
+    categories = categoryRows
+      .map((c) => c.category)
+      .filter((c): c is string => !!c);
+    heroItems = heroProducts.map((p) => ({
+      imageUrl: p.imageUrl as string,
+      name: p.name,
+      note: p.note,
+      category: p.category,
+    }));
   } catch (err) {
     products = [];
     total = 0;
+    categories = [];
+    heroItems = [];
     error = err instanceof Error ? err.message : "Error desconocido";
   }
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -52,109 +86,264 @@ export default async function CatalogPage({
   const rangeEnd = Math.min(total, from + PAGE_SIZE);
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <section
-        className="mb-6 rounded-2xl px-8 py-8"
-        style={{
-          background:
-            "linear-gradient(135deg, #f0d5c7 0%, #eccbb8 55%, #e3bda6 100%)",
-        }}
-      >
-        <h1 className="font-[family-name:var(--font-cormorant)] text-4xl font-semibold text-[#423a2c]">
-          Catálogo
-        </h1>
-        <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[#8a563e]">
-          Descubre nuestra selección de productos pensados para ti y para los
-          tuyos ♥
-        </p>
+    <div className="w-full flex-1">
+      {/* Hero: "Cada lazo cuenta una historia" */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:py-20">
+        <div className="grid grid-cols-1 items-center gap-12 sm:grid-cols-2">
+          <div>
+            <span className="mb-4 block text-xs font-medium uppercase tracking-[0.14em] text-[#c97e74]">
+              Estudio de cajas de regalo · piezas hechas a mano
+            </span>
+            <h1 className="font-[family-name:var(--font-cormorant)] text-4xl font-semibold leading-[1.06] text-[#423a2c] sm:text-5xl">
+              Cada lazo
+              <br />
+              cuenta <span className="italic text-[#c97e74]">una historia.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#6b5f52]">
+              Diseñamos cajas de regalo pensadas al detalle: colores suaves,
+              productos elegidos y un mensaje que se siente como tuyo. Con la
+              calma de quien sabe que el cuidado también se envuelve.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#catalogo"
+                className="inline-flex items-center gap-2 rounded-full bg-[#40382d] px-7 py-3.5 text-sm text-white transition hover:bg-[#c97e74]"
+              >
+                Explorar cajas →
+              </a>
+              <a
+                href="#nosotras"
+                className="inline-flex items-center rounded-full border border-[#e4dbd3] px-7 py-3.5 text-sm text-[#40382d] transition hover:border-[#c97e74]"
+              >
+                Conóceme
+              </a>
+            </div>
+          </div>
+
+          <HeroCarousel items={heroItems} />
+        </div>
       </section>
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#6b5f52]">
-          {total === 0
-            ? "No hay productos publicados."
-            : `Mostrando ${rangeStart}-${rangeEnd} de ${total} productos`}
-        </p>
-        <SortSelect current={sort} />
-      </div>
+      {/* Catálogo */}
+      <section id="catalogo" className="scroll-mt-20 border-t border-[#eee7df] px-4 py-10">
+        <div className="mx-auto w-full max-w-6xl">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="max-w-[18ch] font-[family-name:var(--font-cormorant)] text-3xl font-semibold text-[#423a2c] sm:text-4xl">
+              Encuentra la caja perfecta para cada ocasión.
+            </h2>
+            {categories.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <CategoryPill label="Todas" active={!category} href={buildFilterHref(sort, "")} />
+                {categories.map((c) => (
+                  <CategoryPill
+                    key={c}
+                    label={c}
+                    active={category === c}
+                    href={buildFilterHref(sort, c)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
-      {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          No se pudo cargar el catálogo: {error}
-        </p>
-      )}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-[#6b5f52]">
+              {total === 0
+                ? "No hay productos publicados."
+                : `Mostrando ${rangeStart}-${rangeEnd} de ${total} productos`}
+            </p>
+            <SortSelect current={sort} />
+          </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products?.map((p, index) => {
-          const product = serializeProduct(p);
-          return (
-          <div
-            key={product.id}
-            className="flex flex-col overflow-hidden rounded-xl border border-[#e4dbd3] bg-[#fffefa] transition hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(90,65,45,0.08)]"
-          >
-            <div className="relative aspect-square w-full bg-[#f5ede3]">
-              {product.imageUrl && (
-                <Image
-                  src={product.imageUrl}
-                  alt={product.name}
-                  fill
-                  sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 90vw"
-                  className="object-cover"
-                  priority={index === 0}
-                />
-              )}
+          {error && (
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              No se pudo cargar el catálogo: {error}
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {products?.map((p, index) => {
+              const product = serializeProduct(p);
+              return (
+                <div
+                  key={product.id}
+                  className="group relative flex flex-col rounded-xl border border-[#e4dbd3] bg-[#fffefa] shadow-[0_10px_25px_-15px_rgba(90,65,45,0.35)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-16px_rgba(90,65,45,0.4)]"
+                >
+                  {product.note && (
+                    <div className="pointer-events-none absolute -top-3 right-3 z-10 max-w-[65%] translate-y-1.5 rotate-[-5deg] border border-[#ddbf66] bg-[#f3e3a0] px-3 py-1.5 text-xs italic leading-snug text-[#5c4a1e] opacity-0 shadow-md transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+                      style={{ borderRadius: "3px 9px 9px 3px" }}
+                    >
+                      {product.note}
+                    </div>
+                  )}
+                  <div className="relative aspect-square w-full overflow-hidden rounded-t-xl bg-[#f5ede3]">
+                    {product.imageUrl && (
+                      <Image
+                        src={product.imageUrl}
+                        alt={product.name}
+                        fill
+                        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 90vw"
+                        className="object-cover"
+                        priority={index === 0}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-3.5">
+                    {product.category && (
+                      <span className="mb-1.5 text-[11px] font-medium tracking-wide text-[#9b7259]">
+                        {product.category.toUpperCase()}
+                      </span>
+                    )}
+                    <h3 className="mb-3 font-[family-name:var(--font-cormorant)] text-lg text-[#40382d]">
+                      {product.name}
+                    </h3>
+                    <div className="mt-auto flex items-center justify-between">
+                      <span className="text-[15px] font-semibold text-[#40382d]">
+                        {product.price.toFixed(2)} €
+                      </span>
+                      <AddToCartButton product={product} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-4 text-sm">
+              <PageLink
+                page={page - 1}
+                sort={sort}
+                category={category}
+                disabled={page <= 1}
+                label="Anterior"
+              />
+              <span className="text-[#8a7a6a]">
+                Página {page} de {totalPages}
+              </span>
+              <PageLink
+                page={page + 1}
+                sort={sort}
+                category={category}
+                disabled={page >= totalPages}
+                label="Siguiente"
+              />
             </div>
-            <div className="flex flex-1 flex-col p-3.5">
-              {product.category && (
-                <span className="mb-1.5 text-[11px] font-medium tracking-wide text-[#9b7259]">
-                  {product.category.toUpperCase()}
+          )}
+
+        </div>
+      </section>
+
+      {/* Sobre mí */}
+      <section id="nosotras" className="scroll-mt-20 bg-[#f0d5c7] px-4 py-10 text-center sm:py-14">
+        <div className="mx-auto flex w-full max-w-xl flex-col items-center">
+          <span className="mb-3 block text-xs font-medium uppercase tracking-[0.14em] text-[#8a563e]">
+            Sobre Sweet Secret
+          </span>
+          <blockquote className="font-[family-name:var(--font-cormorant)] text-xl italic leading-snug text-[#423a2c] sm:text-2xl">
+            &ldquo;Cuidar de alguien también es saber envolverlo con
+            intención.&rdquo;
+          </blockquote>
+          <p className="mx-auto mt-4 max-w-[52ch] text-sm leading-relaxed text-[#6b5136]">
+            Cada caja de Sweet Secret Atelier se prepara a mano, eligiendo con
+            cariño cada producto que va dentro, para que quien la reciba sienta
+            que ha sido pensada solo para ella.
+          </p>
+        </div>
+      </section>
+
+      {/* Contacto */}
+      <section id="contacto" className="scroll-mt-20 border-t border-[#e3c4ab] bg-[#f0d5c7] px-4 py-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-8">
+          <div>
+            <Image
+              src="/logo.jpg"
+              alt="Sweet Secret Atelier"
+              width={48}
+              height={48}
+              className="h-11 w-11 rounded-full object-cover"
+            />
+            <p className="mt-3 max-w-[32ch] text-[13px] font-light text-[#8a7a6a]">
+              Cajas de regalo personalizadas, envueltas con cariño y atención
+              al detalle.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-10">
+            <div>
+              <h3 className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[#a99486]">
+                Explorar
+              </h3>
+              <div className="flex flex-col gap-2 text-sm text-[#514539]">
+                <Link href="#catalogo" className="hover:text-[#c97e74]">
+                  Catálogo
+                </Link>
+                <Link href="#nosotras" className="hover:text-[#c97e74]">
+                  Sobre mí
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[#a99486]">
+                Contacto
+              </h3>
+              <div className="flex flex-col gap-2 text-sm text-[#514539]">
+                <a
+                  href="https://www.instagram.com/sweetsecret.atelier"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#c97e74]"
+                >
+                  @sweetsecret.atelier
+                </a>
+                <span className="italic text-[#a99486]">
+                  Email: Próximamente
                 </span>
-              )}
-              <h2 className="mb-3 font-[family-name:var(--font-cormorant)] text-lg text-[#40382d]">
-                {product.name}
-              </h2>
-              <div className="mt-auto flex items-center justify-between">
-                <span className="text-[15px] font-semibold text-[#40382d]">
-                  {product.price.toFixed(2)} €
+                <span className="italic text-[#a99486]">
+                  WhatsApp: Próximamente
                 </span>
-                <AddToCartButton product={product} />
               </div>
             </div>
           </div>
-          );
-        })}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-center gap-4 text-sm">
-          <PageLink
-            page={page - 1}
-            sort={sort}
-            disabled={page <= 1}
-            label="Anterior"
-          />
-          <span className="text-[#8a7a6a]">
-            Página {page} de {totalPages}
-          </span>
-          <PageLink
-            page={page + 1}
-            sort={sort}
-            disabled={page >= totalPages}
-            label="Siguiente"
-          />
         </div>
-      )}
 
-      <div className="mt-6 grid grid-cols-2 gap-6 rounded-2xl bg-[#f0d5c7] px-8 py-5 sm:grid-cols-4">
-        <TrustItem title="Envíos rápidos" subtitle="24/48h" />
-        <TrustItem title="Pago seguro" subtitle="100% protegido" />
-        <TrustItem title="Hecho con cariño" subtitle="Seleccionamos cada detalle" />
-        <TrustItem
-          title="Atención personalizada"
-          subtitle="Te ayudamos en lo que necesites"
-        />
-      </div>
+        <p className="mx-auto mt-6 w-full max-w-6xl border-t border-[#eee7df] pt-4 text-center text-xs text-[#a99486]">
+          © Sweet Secret Atelier — hecho a mano, con cariño.
+        </p>
+      </section>
     </div>
+  );
+}
+
+function buildFilterHref(sort: SortKey, category: string) {
+  const qs = new URLSearchParams();
+  if (sort !== "newest") qs.set("sort", sort);
+  if (category) qs.set("category", category);
+  const query = qs.toString();
+  return `/${query ? `?${query}` : ""}#catalogo`;
+}
+
+function CategoryPill({
+  label,
+  active,
+  href,
+}: {
+  label: string;
+  active: boolean;
+  href: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`rounded-full border px-4 py-2 text-sm transition ${
+        active
+          ? "border-[#c97e74] bg-[#faf3ee] text-[#40382d]"
+          : "border-[#dfd4cb] text-[#514539] hover:border-[#c97e74]"
+      }`}
+    >
+      {label}
+    </Link>
   );
 }
 
@@ -170,11 +359,13 @@ function TrustItem({ title, subtitle }: { title: string; subtitle: string }) {
 function PageLink({
   page,
   sort,
+  category,
   disabled,
   label,
 }: {
   page: number;
   sort: SortKey;
+  category: string;
   disabled: boolean;
   label: string;
 }) {
@@ -186,9 +377,14 @@ function PageLink({
     );
   }
 
+  const qs = new URLSearchParams();
+  qs.set("sort", sort);
+  qs.set("page", String(page));
+  if (category) qs.set("category", category);
+
   return (
     <Link
-      href={`/?sort=${sort}&page=${page}`}
+      href={`/?${qs.toString()}#catalogo`}
       className="rounded-lg border border-[#dbcfc5] px-4 py-2 text-[#514539] transition hover:bg-[#faf3ee]"
     >
       {label}

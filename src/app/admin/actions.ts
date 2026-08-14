@@ -25,11 +25,17 @@ function resolveCategory(formData: FormData): string | null {
   return selected || null;
 }
 
+function resolveOptionalText(formData: FormData, field: string): string | null {
+  const value = (formData.get(field) as string)?.trim();
+  return value || null;
+}
+
 export async function createProduct(formData: FormData) {
   await requireAdmin();
 
   const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
+  const description = resolveOptionalText(formData, "description");
+  const note = resolveOptionalText(formData, "note");
   const category = resolveCategory(formData);
   const price = Number(formData.get("price"));
   const stock = Number(formData.get("stock"));
@@ -42,7 +48,7 @@ export async function createProduct(formData: FormData) {
   }
 
   await db.product.create({
-    data: { name, description, category, price, stock, isActive, imageUrl },
+    data: { name, description, note, category, price, stock, isActive, imageUrl },
   });
 
   revalidatePath("/admin");
@@ -53,7 +59,8 @@ export async function updateProduct(productId: string, formData: FormData) {
   await requireAdmin();
 
   const name = formData.get("name") as string;
-  const description = formData.get("description") as string;
+  const description = resolveOptionalText(formData, "description");
+  const note = resolveOptionalText(formData, "note");
   const category = resolveCategory(formData);
   const price = Number(formData.get("price"));
   const stock = Number(formData.get("stock"));
@@ -63,6 +70,7 @@ export async function updateProduct(productId: string, formData: FormData) {
   const data: Prisma.ProductUpdateInput = {
     name,
     description,
+    note,
     category,
     price,
     stock,
@@ -85,10 +93,12 @@ export async function deleteProduct(productId: string) {
   try {
     await db.product.delete({ where: { id: productId } });
   } catch (err) {
-    if (
-      err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2003"
-    ) {
+    const isForeignKeyViolation =
+      (err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2003") ||
+      (err instanceof Error && /foreign key|violates/i.test(err.message));
+
+    if (isForeignKeyViolation) {
       throw new Error(
         "No se puede eliminar: este producto tiene pedidos asociados. Márcalo como Borrador en su lugar.",
       );

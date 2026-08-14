@@ -9,7 +9,7 @@ export function CartBadge() {
     <button
       type="button"
       onClick={openCart}
-      className="relative flex h-10 w-10 items-center justify-center rounded-lg text-[#473d31] transition hover:bg-[#faf3ee]"
+      className="relative flex h-10 w-10 items-center justify-center rounded-lg text-[#473d31] transition hover:bg-[#faf3ee] hover:text-[#c97e74]"
       aria-label="Abrir carrito"
     >
       <svg

@@ -43,14 +43,14 @@ export function MobileMenu({
         <div className="absolute inset-x-0 top-full z-30 border-b border-[#eee7df] bg-[#fffefa] px-4 py-4 shadow-md">
           <nav className="flex flex-col gap-1 font-[family-name:var(--font-cormorant)] text-lg text-[#41372d]">
             <Link
-              href="/"
+              href="/#catalogo"
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2.5 hover:bg-[#faf3ee]"
             >
               Catálogo
             </Link>
             <Link
-              href="/contacto"
+              href="/#contacto"
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2.5 hover:bg-[#faf3ee]"
             >
@@ -68,7 +68,7 @@ export function MobileMenu({
               <form action={logout}>
                 <button
                   type="submit"
-                  className="w-full rounded-lg border border-[#d7bcae] px-4 py-2.5 text-sm text-[#544033] transition hover:bg-[#faf3ee]"
+                  className="w-full rounded-full border border-[#e4dbd3] px-4 py-2.5 text-sm text-[#40382d] transition hover:border-[#c97e74]"
                 >
                   Cerrar sesión
                 </button>
@@ -77,7 +77,7 @@ export function MobileMenu({
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="block w-full rounded-lg border border-[#d7bcae] px-4 py-2.5 text-center text-sm text-[#544033] transition hover:bg-[#faf3ee]"
+                className="block w-full rounded-full bg-[#40382d] px-4 py-2.5 text-center text-sm text-white transition hover:bg-[#c97e74]"
               >
                 Iniciar sesión
               </Link>

@@ -2,6 +2,7 @@ export interface Product {
   id: string;
   name: string;
   description: string | null;
+  note: string | null;
   price: number;
   imageUrl: string | null;
   stock: number;

@@ -21,7 +21,7 @@ export function AddToCartButton({ product }: { product: Product }) {
           imageUrl: product.imageUrl,
         })
       }
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#df9b91] text-white transition hover:bg-[#d4867b] disabled:cursor-not-allowed disabled:bg-gray-300"
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#40382d] text-white transition hover:bg-[#c97e74] disabled:cursor-not-allowed disabled:bg-gray-300"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

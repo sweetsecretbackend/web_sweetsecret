@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthSplitLayout } from "@/components/AuthSplitLayout";
 import { login } from "./actions";
 
 export default async function LoginPage({
@@ -9,7 +10,7 @@ export default async function LoginPage({
   const { error, message } = await searchParams;
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-16">
+    <AuthSplitLayout imageSrc="/inicio-sesion2.jpg">
       <h1 className="font-[family-name:var(--font-cormorant)] text-3xl font-semibold text-[#40382d]">
         Iniciar sesión
       </h1>
@@ -49,7 +50,7 @@ export default async function LoginPage({
         </Link>
         <button
           type="submit"
-          className="mt-2 h-[46px] rounded-lg bg-[#d99188] text-sm font-semibold text-white transition hover:bg-[#c97e74]"
+          className="mt-2 h-[46px] rounded-full bg-[#40382d] text-sm font-semibold text-white transition hover:bg-[#c97e74]"
         >
           Entrar
         </button>
@@ -61,6 +62,6 @@ export default async function LoginPage({
           Regístrate
         </Link>
       </p>
-    </div>
+    </AuthSplitLayout>
   );
 }

@@ -189,14 +189,33 @@ export function ProductDrawer({
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium text-[#40382d]">
-              Descripción <span className="text-[#d99188]">*</span>
+              Descripción{" "}
+              <span className="text-[#a99486]">(opcional)</span>
             </span>
             <textarea
               name="description"
-              required
               defaultValue={product?.description ?? ""}
               placeholder="Describe tu producto..."
               rows={3}
+              className="resize-none rounded-lg border border-[#dfd4cb] px-3 py-2.5 text-[#40382d] outline-none focus:border-[#d99188]"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-[#40382d]">
+              Nota <span className="text-[#a99486]">(opcional)</span>
+            </span>
+            <p className="text-xs text-[#a99486]">
+              Frase corta que aparece en una etiqueta al pasar el cursor
+              sobre el producto en el catálogo. Ej. &quot;para mimarte cada
+              día&quot;.
+            </p>
+            <textarea
+              name="note"
+              defaultValue={product?.note ?? ""}
+              placeholder="para mimarte cada día"
+              rows={2}
+              maxLength={80}
               className="resize-none rounded-lg border border-[#dfd4cb] px-3 py-2.5 text-[#40382d] outline-none focus:border-[#d99188]"
             />
           </label>

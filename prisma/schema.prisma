@@ -81,6 +81,7 @@ model Product {
   id          String   @id @default(uuid())
   name        String
   description String?
+  note        String?
   price       Decimal  @db.Decimal(10, 2)
   imageUrl    String?  @map("image_url")
   stock       Int      @default(0)
