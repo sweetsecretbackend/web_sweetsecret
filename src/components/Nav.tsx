@@ -63,15 +63,17 @@ export function Nav({
           scrolled ? "py-2 sm:py-2.5" : "py-4 sm:py-5"
         }`}
       >
+        <MobileMenu isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
+
         <Link href="/" className="shrink-0">
           <Image
-            src="/logo.jpg"
+            src="/logo.png"
             alt="Sweet Secret Atelier"
             width={66}
             height={66}
             priority
             className={`rounded-full object-cover transition-all duration-300 ${
-              scrolled ? "h-11 w-11 sm:h-12 sm:w-12" : "h-16 w-16 sm:h-20 sm:w-20"
+              scrolled ? "h-11 w-11 sm:h-12 sm:w-12" : "h-14 w-14 sm:h-20 sm:w-20"
             }`}
           />
         </Link>
@@ -102,7 +104,6 @@ export function Nav({
           </div>
 
           <CartBadge />
-          <MobileMenu isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
         </div>
       </nav>
     </header>

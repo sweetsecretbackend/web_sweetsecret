@@ -88,39 +88,47 @@ export default async function CatalogPage({
   return (
     <div className="w-full flex-1">
       {/* Hero: "Cada lazo cuenta una historia" */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:py-20">
-        <div className="grid grid-cols-1 items-center gap-12 sm:grid-cols-2">
+      <section className="mx-auto flex min-h-[calc(100dvh-96px)] w-full max-w-6xl px-4 py-8 sm:min-h-[calc(100dvh-128px)] sm:items-center sm:py-20">
+        <div className="flex w-full flex-col sm:grid sm:grid-cols-2 sm:items-center sm:gap-12">
           <div>
-            <span className="mb-4 block text-xs font-medium uppercase tracking-[0.14em] text-[#c97e74]">
+            <span className="mb-2 block text-[10px] font-medium uppercase tracking-[0.14em] text-[#c97e74] sm:mb-4 sm:text-xs">
               Estudio de cajas de regalo · piezas hechas a mano
             </span>
-            <h1 className="font-[family-name:var(--font-cormorant)] text-4xl font-semibold leading-[1.06] text-[#423a2c] sm:text-5xl">
+            <h1 className="font-[family-name:var(--font-cormorant)] text-3xl font-semibold leading-[1.06] text-[#423a2c] sm:text-5xl">
               Cada lazo
               <br />
               cuenta <span className="italic text-[#c97e74]">una historia.</span>
             </h1>
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#6b5f52]">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#6b5f52] sm:mt-6 sm:text-[15px]">
               Diseñamos cajas de regalo pensadas al detalle: colores suaves,
               productos elegidos y un mensaje que se siente como tuyo. Con la
               calma de quien sabe que el cuidado también se envuelve.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
               <a
                 href="#catalogo"
-                className="inline-flex items-center gap-2 rounded-full bg-[#40382d] px-7 py-3.5 text-sm text-white transition hover:bg-[#c97e74]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#40382d] px-4 py-2.5 text-xs text-white transition hover:bg-[#c97e74] sm:px-7 sm:py-3.5 sm:text-sm"
               >
                 Explorar cajas →
               </a>
               <a
                 href="#nosotras"
-                className="inline-flex items-center rounded-full border border-[#e4dbd3] px-7 py-3.5 text-sm text-[#40382d] transition hover:border-[#c97e74]"
+                className="inline-flex items-center rounded-full border border-[#e4dbd3] px-4 py-2.5 text-xs text-[#40382d] transition hover:border-[#c97e74] sm:px-7 sm:py-3.5 sm:text-sm"
               >
                 Conóceme
               </a>
             </div>
           </div>
 
-          <HeroCarousel items={heroItems} />
+          {/* Flexible spacer: on mobile it absorbs whatever vertical space
+              the carousel image *doesn't* use, so the text block above stays
+              pinned at a fixed height instead of re-centering every time the
+              image's aspect ratio changes. Not used in the sm+ grid layout. */}
+          <div aria-hidden className="min-h-4 flex-1 sm:hidden" />
+
+          <div className="mx-auto w-[78%] sm:w-full">
+            <HeroCarousel items={heroItems} />
+          </div>
         </div>
       </section>
 
@@ -161,7 +169,7 @@ export default async function CatalogPage({
             </p>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {products?.map((p, index) => {
               const product = serializeProduct(p);
               return (
@@ -182,7 +190,7 @@ export default async function CatalogPage({
                         src={product.imageUrl}
                         alt={product.name}
                         fill
-                        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 90vw"
+                        sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 45vw"
                         className="object-cover"
                         priority={index === 0}
                       />
@@ -257,7 +265,7 @@ export default async function CatalogPage({
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-8">
           <div>
             <Image
-              src="/logo.jpg"
+              src="/logo.png"
               alt="Sweet Secret Atelier"
               width={48}
               height={48}

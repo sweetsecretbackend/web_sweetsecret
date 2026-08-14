@@ -64,14 +64,14 @@ export function HeroCarousel({ items }: { items: HeroItem[] }) {
       {tagText && (
         <div
           key={`tag-${current.imageUrl}`}
-          className="absolute -bottom-6 -left-4 max-w-[240px] rotate-[-3deg] border border-[#e4dbd3] bg-[#fffefa] py-4 pl-7 pr-5 shadow-[0_20px_34px_-22px_rgba(92,64,56,0.32)] sm:-left-5"
+          className="absolute -bottom-4 -left-3 max-w-[150px] rotate-[-3deg] border border-[#e4dbd3] bg-[#fffefa] py-2.5 pl-4 pr-3 shadow-[0_20px_34px_-22px_rgba(92,64,56,0.32)] sm:-bottom-6 sm:-left-5 sm:max-w-[240px] sm:py-4 sm:pl-7 sm:pr-5"
           style={{ borderRadius: "4px 14px 14px 4px" }}
         >
-          <span className="pointer-events-none absolute left-[9px] top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full border border-[#d99188] bg-[#fbfaf7]" />
-          <p className="font-[family-name:var(--font-cormorant)] text-base italic leading-snug text-[#40382d]">
+          <span className="pointer-events-none absolute left-[6px] top-1/2 h-[5px] w-[5px] -translate-y-1/2 rounded-full border border-[#d99188] bg-[#fbfaf7] sm:left-[9px] sm:h-[7px] sm:w-[7px]" />
+          <p className="font-[family-name:var(--font-cormorant)] text-xs italic leading-snug text-[#40382d] sm:text-base">
             &ldquo;{tagText}&rdquo;
           </p>
-          <span className="mt-1.5 block text-[11px] uppercase tracking-wide text-[#c97e74]">
+          <span className="mt-1 block text-[9px] uppercase tracking-wide text-[#c97e74] sm:mt-1.5 sm:text-[11px]">
             {current.category || "Sweet Secret"}
           </span>
         </div>
