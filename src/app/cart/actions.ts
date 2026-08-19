@@ -8,9 +8,15 @@ import { stripe } from "@/lib/stripe";
 import { getShippingCost } from "@/lib/shipping";
 import type { ShippingAddress } from "@/lib/types";
 
+interface CartLineSelection {
+  slotId: string;
+  ingredientId: string;
+}
+
 interface CartLine {
-  productId: string;
+  boxTypeId: string;
   quantity: number;
+  selections: CartLineSelection[];
 }
 
 function readAddress(formData: FormData): ShippingAddress {
@@ -98,38 +104,74 @@ export async function createCheckoutSession(formData: FormData) {
     });
   }
 
-  // Prices/stock are re-read from the DB rather than trusted from the
-  // client, so a stale or tampered cart can't be used to pay the wrong
-  // amount.
-  let products;
+  // Prices are always recomputed from the DB rather than trusted from the
+  // client: we re-fetch each box type and its slots/options, then validate
+  // that every submitted selection is actually a legal option for its slot
+  // (and that required slots were filled), before pricing anything.
+  const boxTypeIds = [...new Set(lines.map((l) => l.boxTypeId))];
+
+  let boxTypes;
+  let slots;
   try {
-    products = await db.product.findMany({
-      where: { id: { in: lines.map((l) => l.productId) } },
-    });
+    [boxTypes, slots] = await Promise.all([
+      db.boxType.findMany({ where: { id: { in: boxTypeIds } } }),
+      db.boxSlot.findMany({
+        where: { boxTypeId: { in: boxTypeIds } },
+        include: { options: { include: { ingredient: true } } },
+      }),
+    ]);
   } catch {
-    return { ok: false, message: "No se pudieron validar los productos." };
+    return { ok: false, message: "No se pudieron validar las cajas del carrito." };
   }
 
   const lineItems = [];
   let subtotal = 0;
 
   for (const line of lines) {
-    const product = products.find((p) => p.id === line.productId);
-
-    if (!product || !product.isActive) {
+    const boxType = boxTypes.find((b) => b.id === line.boxTypeId);
+    if (!boxType || !boxType.isActive) {
       return {
         ok: false,
-        message: "Uno de los productos de tu carrito ya no está disponible.",
-      };
-    }
-    if (product.stock < line.quantity) {
-      return {
-        ok: false,
-        message: `No hay stock suficiente de "${product.name}".`,
+        message: "Una de las cajas de tu carrito ya no está disponible.",
       };
     }
 
-    const price = Number(product.price);
+    const boxSlots = slots.filter((s) => s.boxTypeId === boxType.id);
+    let price = Number(boxType.basePrice);
+    const selectionSnapshots: { slotName: string; ingredientName: string }[] = [];
+
+    for (const slot of boxSlots) {
+      const chosen = line.selections.filter((sel) => sel.slotId === slot.id);
+
+      if (slot.selectionType === "SINGLE_REQUIRED" && chosen.length !== 1) {
+        return {
+          ok: false,
+          message: `Falta elegir una opción de "${slot.name}" en ${boxType.name}.`,
+        };
+      }
+      if (slot.selectionType === "SINGLE_OPTIONAL" && chosen.length > 1) {
+        return {
+          ok: false,
+          message: `Solo puedes elegir una opción de "${slot.name}" en ${boxType.name}.`,
+        };
+      }
+
+      for (const sel of chosen) {
+        const option = slot.options.find((o) => o.ingredientId === sel.ingredientId);
+        if (!option || !option.ingredient.isActive) {
+          return {
+            ok: false,
+            message: `Una de las opciones elegidas para "${slot.name}" ya no está disponible.`,
+          };
+        }
+        price += Number(option.ingredient.extraPrice);
+        selectionSnapshots.push({
+          slotName: slot.name,
+          ingredientName: option.ingredient.name,
+        });
+      }
+    }
+
     subtotal += price * line.quantity;
     lineItems.push({
       quantity: line.quantity,
@@ -137,8 +179,16 @@ export async function createCheckoutSession(formData: FormData) {
         currency: "eur",
         unit_amount: Math.round(price * 100),
         product_data: {
-          name: product.name,
-          metadata: { product_id: product.id },
+          name: boxType.name,
+          description:
+            selectionSnapshots.map((s) => s.ingredientName).join(", ") || undefined,
+          // Stripe requires absolute URLs here — local paths like
+          // "/foo.jpg" (fine for next/image) are rejected outright.
+          images: boxType.imageUrl?.startsWith("http") ? [boxType.imageUrl] : undefined,
+          metadata: {
+            box_type_id: boxType.id,
+            selections: JSON.stringify(selectionSnapshots),
+          },
         },
       },
     });

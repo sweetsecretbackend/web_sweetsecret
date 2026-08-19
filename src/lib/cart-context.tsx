@@ -8,12 +8,21 @@ import {
   type ReactNode,
 } from "react";
 
+import type { BoxSelection } from "@/lib/types";
+
+// `id` identifies one specific box *configuration* (box type + the exact
+// options chosen in each slot), not just the box type — so the same box
+// type with two different sets of choices is two separate cart lines, while
+// re-adding the identical configuration bumps the existing line's quantity.
 export interface CartItem {
-  productId: string;
+  id: string;
+  boxTypeId: string;
+  boxTypeSlug: string;
   name: string;
-  price: number;
   imageUrl: string | null;
+  unitPrice: number;
   quantity: number;
+  selections: BoxSelection[];
 }
 
 const STORAGE_KEY = "sweetsecret-cart";
@@ -57,29 +66,25 @@ function getServerSnapshot(): CartItem[] {
 }
 
 function addItem(item: Omit<CartItem, "quantity">, quantity = 1) {
-  const existing = cartSnapshot.find((i) => i.productId === item.productId);
+  const existing = cartSnapshot.find((i) => i.id === item.id);
   const next = existing
     ? cartSnapshot.map((i) =>
-        i.productId === item.productId
-          ? { ...i, quantity: i.quantity + quantity }
-          : i,
+        i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i,
       )
     : [...cartSnapshot, { ...item, quantity }];
   writeSnapshot(next);
 }
 
-function removeItem(productId: string) {
-  writeSnapshot(cartSnapshot.filter((i) => i.productId !== productId));
+function removeItem(id: string) {
+  writeSnapshot(cartSnapshot.filter((i) => i.id !== id));
 }
 
-function setQuantity(productId: string, quantity: number) {
+function setQuantity(id: string, quantity: number) {
   if (quantity <= 0) {
-    removeItem(productId);
+    removeItem(id);
     return;
   }
-  writeSnapshot(
-    cartSnapshot.map((i) => (i.productId === productId ? { ...i, quantity } : i)),
-  );
+  writeSnapshot(cartSnapshot.map((i) => (i.id === id ? { ...i, quantity } : i)));
 }
 
 function clear() {
@@ -142,7 +147,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   );
   const total = useMemo(
-    () => items.reduce((sum, i) => sum + i.quantity * i.price, 0),
+    () => items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0),
     [items],
   );
 

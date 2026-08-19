@@ -43,7 +43,7 @@ export function MobileMenu({
         <div className="absolute inset-x-0 top-full z-30 border-b border-[#eee7df] bg-[#fffefa] px-4 py-4 shadow-md">
           <nav className="flex flex-col gap-1 font-[family-name:var(--font-cormorant)] text-lg text-[#41372d]">
             <Link
-              href="/#catalogo"
+              href="/#colecciones"
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2.5 hover:bg-[#faf3ee]"
             >

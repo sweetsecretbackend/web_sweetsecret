@@ -12,19 +12,19 @@ datasource db {
 // https://www.better-auth.com/docs/adapters/prisma
 
 model User {
-  id            String    @id
+  id            String   @id
   name          String
   email         String
   emailVerified Boolean
   image         String?
   createdAt     DateTime
   updatedAt     DateTime
-  isAdmin       Boolean   @default(false)
+  isAdmin       Boolean  @default(false)
 
-  sessions         Session[]
-  accounts         Account[]
-  orders           Order[]
-  shippingAddress  ShippingAddress?
+  sessions        Session[]
+  accounts        Account[]
+  orders          Order[]
+  shippingAddress ShippingAddress?
 
   @@unique([email])
   @@map("user")
@@ -76,22 +76,98 @@ model Verification {
 }
 
 // --- App schema ---
+//
+// A "product" here is a semi-customizable gift box (BoxType), not a flat
+// SKU. Each BoxType has some fixed contents (BoxTypeInclude — always in the
+// box, not chosen) and some configurable slots (BoxSlot, e.g. "Joya",
+// "Dulce", "Extras para la pareja"), each offering a set of Ingredient
+// options (BoxSlotOption). A slot's selectionType controls whether the
+// customer must pick exactly one, may optionally pick one, or may pick any
+// number of its options.
 
-model Product {
+enum SlotSelectionType {
+  SINGLE_REQUIRED
+  SINGLE_OPTIONAL
+  MULTI_OPTIONAL
+}
+
+model BoxType {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  tagline     String?
+  description String?
+  highlight   String?  @map("highlight")
+  basePrice   Decimal  @map("base_price") @db.Decimal(10, 2)
+  imageUrl    String?  @map("image_url")
+  isActive    Boolean  @default(true) @map("is_active")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  slots      BoxSlot[]
+  includes   BoxTypeInclude[]
+  orderItems OrderItem[]
+
+  @@map("box_types")
+}
+
+model BoxSlot {
+  id            String            @id @default(uuid())
+  boxTypeId     String            @map("box_type_id")
+  boxType       BoxType           @relation(fields: [boxTypeId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  selectionType SlotSelectionType @map("selection_type")
+  order         Int               @default(0)
+
+  options BoxSlotOption[]
+
+  @@map("box_slots")
+}
+
+// The shared catalog of things that can go inside a box: jewelry, candy,
+// baby items, beauty items, couple extras, and the fixed staples (candle,
+// body oil, face mask). extraPrice is 0 for anything included at no
+// surcharge; a positive amount is added to the box's basePrice when chosen.
+model Ingredient {
   id          String   @id @default(uuid())
   name        String
   description String?
-  note        String?
-  price       Decimal  @db.Decimal(10, 2)
   imageUrl    String?  @map("image_url")
-  stock       Int      @default(0)
-  isActive    Boolean  @default(true) @map("is_active")
   category    String?
+  extraPrice  Decimal  @default(0) @map("extra_price") @db.Decimal(10, 2)
+  isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  orderItems OrderItem[]
+  slotOptions BoxSlotOption[]
+  includedIn  BoxTypeInclude[]
 
-  @@map("products")
+  @@map("ingredients")
+}
+
+model BoxSlotOption {
+  id           String     @id @default(uuid())
+  boxSlotId    String     @map("box_slot_id")
+  boxSlot      BoxSlot    @relation(fields: [boxSlotId], references: [id], onDelete: Cascade)
+  ingredientId String     @map("ingredient_id")
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([boxSlotId, ingredientId])
+  @@map("box_slot_options")
+}
+
+// Fixed contents of a box that the customer does not choose (candle, body
+// oil, face mask...). Modeled as rows (not hardcoded copy) so admin can
+// change what's "always included" per box later without a new migration.
+model BoxTypeInclude {
+  id           String     @id @default(uuid())
+  boxTypeId    String     @map("box_type_id")
+  boxType      BoxType    @relation(fields: [boxTypeId], references: [id], onDelete: Cascade)
+  ingredientId String     @map("ingredient_id")
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([boxTypeId, ingredientId])
+  @@map("box_type_includes")
 }
 
 model Order {
@@ -108,7 +184,7 @@ model Order {
   shippingCity            String?  @map("shipping_city")
   shippingProvince        String?  @map("shipping_province")
   shippingCountry         String?  @map("shipping_country")
-  shippingCost            Decimal? @db.Decimal(10, 2) @map("shipping_cost")
+  shippingCost            Decimal? @map("shipping_cost") @db.Decimal(10, 2)
   paymentCardBrand        String?  @map("payment_card_brand")
   paymentCardLast4        String?  @map("payment_card_last4")
   notes                   String?
@@ -120,13 +196,21 @@ model Order {
 }
 
 model OrderItem {
-  id        String  @id @default(uuid())
-  orderId   String  @map("order_id")
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String  @map("product_id")
-  product   Product @relation(fields: [productId], references: [id])
+  id        String   @id @default(uuid())
+  orderId   String   @map("order_id")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  boxTypeId String?  @map("box_type_id")
+  boxType   BoxType? @relation(fields: [boxTypeId], references: [id], onDelete: SetNull)
   quantity  Int
-  unitPrice Decimal @db.Decimal(10, 2) @map("unit_price")
+  unitPrice Decimal  @map("unit_price") @db.Decimal(10, 2)
+
+  // Snapshots taken at purchase time, so a historic order keeps showing
+  // exactly what was bought even if the box type or ingredients are later
+  // renamed/removed from the catalog.
+  boxTypeName String  @map("box_type_name")
+  imageUrl    String? @map("image_url")
+  // [{ slotName: string, ingredientName: string }, ...]
+  selections  Json
 
   @@map("order_items")
 }

@@ -79,7 +79,7 @@ export function Nav({
         </Link>
 
         <div className="hidden items-center gap-10 font-[family-name:var(--font-cormorant)] text-lg text-[#41372d] sm:flex">
-          <Link href="/#catalogo" className={NAV_LINK}>
+          <Link href="/#colecciones" className={NAV_LINK}>
             Catálogo
           </Link>
           <Link href="/#contacto" className={NAV_LINK}>

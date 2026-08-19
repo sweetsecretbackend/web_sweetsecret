@@ -46,7 +46,15 @@ export function CartCheckout({
     formData.set(
       "lines",
       JSON.stringify(
-        items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items.map((i) => ({
+          id: i.id,
+          boxTypeId: i.boxTypeId,
+          quantity: i.quantity,
+          selections: i.selections.map((s) => ({
+            slotId: s.slotId,
+            ingredientId: s.ingredientId,
+          })),
+        })),
       ),
     );
 
@@ -81,7 +89,7 @@ export function CartCheckout({
               </thead>
               <tbody className="divide-y divide-[#eee7df]">
                 {items.map((item) => (
-                  <tr key={item.productId}>
+                  <tr key={item.id}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#f5ede3]">
@@ -94,19 +102,26 @@ export function CartCheckout({
                             />
                           )}
                         </div>
-                        <p className="font-[family-name:var(--font-cormorant)] text-base text-[#40382d]">
-                          {item.name}
-                        </p>
+                        <div>
+                          <p className="font-[family-name:var(--font-cormorant)] text-base text-[#40382d]">
+                            {item.name}
+                          </p>
+                          {item.selections.length > 0 && (
+                            <p className="mt-0.5 text-xs text-[#8a7a6a]">
+                              {item.selections.map((s) => s.ingredientName).join(" · ")}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-[#514539]">
-                      {item.price.toFixed(2)} €
+                      {item.unitPrice.toFixed(2)} €
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex w-max items-center gap-3 rounded-lg border border-[#dfd4cb] px-2.5 py-1.5">
                         <button
                           type="button"
-                          onClick={() => setQuantity(item.productId, item.quantity - 1)}
+                          onClick={() => setQuantity(item.id, item.quantity - 1)}
                           className="text-sm text-[#514539]"
                           aria-label="Restar"
                         >
@@ -115,7 +130,7 @@ export function CartCheckout({
                         <span className="text-sm font-medium">{item.quantity}</span>
                         <button
                           type="button"
-                          onClick={() => setQuantity(item.productId, item.quantity + 1)}
+                          onClick={() => setQuantity(item.id, item.quantity + 1)}
                           className="text-sm text-[#514539]"
                           aria-label="Sumar"
                         >
@@ -124,12 +139,12 @@ export function CartCheckout({
                       </div>
                     </td>
                     <td className="px-4 py-3 font-medium text-[#40382d]">
-                      {(item.price * item.quantity).toFixed(2)} €
+                      {(item.unitPrice * item.quantity).toFixed(2)} €
                     </td>
                     <td className="px-4 py-3">
                       <button
                         type="button"
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeItem(item.id)}
                         className="text-sm text-[#b9645a] underline"
                       >
                         Eliminar

@@ -93,7 +93,7 @@ export function CartDrawer() {
           <>
             <div className="flex flex-1 flex-col divide-y divide-[#e7dfd8] overflow-y-auto px-6">
               {items.map((item) => (
-                <div key={item.productId} className="flex gap-3.5 py-4">
+                <div key={item.id} className="flex gap-3.5 py-4">
                   <div className="h-[70px] w-[70px] shrink-0 overflow-hidden rounded-[10px] bg-gradient-to-br from-[#f0e8df] to-[#d9e6d8]">
                     {item.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -108,13 +108,18 @@ export function CartDrawer() {
                     <p className="font-[family-name:var(--font-cormorant)] text-base text-[#40382d]">
                       {item.name}
                     </p>
+                    {item.selections.length > 0 && (
+                      <p className="mt-0.5 text-xs text-[#8a7a6a]">
+                        {item.selections.map((s) => s.ingredientName).join(" · ")}
+                      </p>
+                    )}
                     <p className="mt-1 text-sm font-semibold text-[#8d4f37]">
-                      {item.price.toFixed(2)} €
+                      {item.unitPrice.toFixed(2)} €
                     </p>
                     <div className="mt-2 flex w-max items-center gap-3 rounded-lg border border-[#dfd4cb] px-2.5 py-1.5">
                       <button
                         type="button"
-                        onClick={() => setQuantity(item.productId, item.quantity - 1)}
+                        onClick={() => setQuantity(item.id, item.quantity - 1)}
                         className="text-sm text-[#514539]"
                         aria-label="Restar"
                       >
@@ -123,7 +128,7 @@ export function CartDrawer() {
                       <span className="text-sm font-medium">{item.quantity}</span>
                       <button
                         type="button"
-                        onClick={() => setQuantity(item.productId, item.quantity + 1)}
+                        onClick={() => setQuantity(item.id, item.quantity + 1)}
                         className="text-sm text-[#514539]"
                         aria-label="Sumar"
                       >
@@ -133,7 +138,7 @@ export function CartDrawer() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.productId)}
+                    onClick={() => removeItem(item.id)}
                     aria-label="Quitar del carrito"
                     className="self-start text-[#a99486]"
                   >

@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
-export interface OrderItemWithProduct {
+export interface OrderItemWithBox {
   id: string;
   quantity: number;
   unitPrice: number;
-  product: { name: string; imageUrl: string | null } | null;
+  boxTypeName: string;
+  imageUrl: string | null;
+  selections: { slotName: string; ingredientName: string }[];
 }
 
 export interface OrderRowData {
@@ -38,7 +40,7 @@ export function OrderRow({
   email,
 }: {
   order: OrderRowData;
-  items: OrderItemWithProduct[];
+  items: OrderItemWithBox[];
   email: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -101,19 +103,24 @@ export function OrderRow({
                   {items.map((item) => (
                     <div key={item.id} className="flex items-center gap-3 py-3">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#f5ede3]">
-                        {item.product?.imageUrl && (
+                        {item.imageUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={item.product.imageUrl}
-                            alt={item.product.name}
+                            src={item.imageUrl}
+                            alt={item.boxTypeName}
                             className="h-full w-full object-cover"
                           />
                         )}
                       </div>
                       <div className="flex-1">
                         <p className="font-medium text-[#40382d]">
-                          {item.product?.name ?? "Producto eliminado"}
+                          {item.boxTypeName}
                         </p>
+                        {item.selections.length > 0 && (
+                          <p className="text-xs text-[#a99486]">
+                            {item.selections.map((s) => s.ingredientName).join(" · ")}
+                          </p>
+                        )}
                         <p className="text-sm text-[#8a7a6a]">
                           {item.quantity} x {item.unitPrice.toFixed(2)} €
                         </p>

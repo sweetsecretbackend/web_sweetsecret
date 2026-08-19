@@ -110,15 +110,24 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   const orderItems = lineItems.data
     .map((item) => {
       const product = item.price?.product;
-      const productId =
-        typeof product === "object" && product && !product.deleted
-          ? (product as Stripe.Product).metadata?.product_id
-          : undefined;
+      const isRealProduct = typeof product === "object" && product && !product.deleted;
+      const stripeProduct = isRealProduct ? (product as Stripe.Product) : null;
+      const boxTypeId = stripeProduct?.metadata?.box_type_id;
 
-      if (!productId || !item.quantity) return null;
+      if (!boxTypeId || !item.quantity) return null;
+
+      let selections: { slotName: string; ingredientName: string }[] = [];
+      try {
+        selections = JSON.parse(stripeProduct?.metadata?.selections ?? "[]");
+      } catch {
+        selections = [];
+      }
 
       return {
-        productId,
+        boxTypeId,
+        boxTypeName: stripeProduct?.name ?? "Caja",
+        imageUrl: stripeProduct?.images?.[0] ?? null,
+        selections,
         quantity: item.quantity,
         unitPrice: (item.price?.unit_amount ?? 0) / 100,
       };
@@ -127,7 +136,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (orderItems.length === 0) {
     console.error(
-      `[stripe webhook] Session ${session.id} has 0 matchable order items — line items couldn't be matched back to products (missing product_id metadata?)`,
+      `[stripe webhook] Session ${session.id} has 0 matchable order items — line items couldn't be matched back to box types (missing box_type_id metadata?)`,
     );
   }
 

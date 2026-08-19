@@ -69,7 +69,11 @@ export default async function AdminOrdersPage() {
                       id: item.id,
                       quantity: item.quantity,
                       unitPrice: Number(item.unitPrice),
-                      product: item.product,
+                      boxTypeName: item.boxTypeName,
+                      imageUrl: item.imageUrl,
+                      selections: Array.isArray(item.selections)
+                        ? (item.selections as { slotName: string; ingredientName: string }[])
+                        : [],
                     }))}
                     email={order.user.email ?? "—"}
                   />
@@ -88,7 +92,7 @@ function fetchOrders() {
     orderBy: { createdAt: "desc" },
     include: {
       user: { select: { email: true } },
-      items: { include: { product: { select: { name: true, imageUrl: true } } } },
+      items: true,
     },
   });
 }
