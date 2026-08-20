@@ -16,7 +16,12 @@ export default async function BoxDetailPage({
     include: {
       slots: {
         orderBy: { order: "asc" },
-        include: { options: { include: { ingredient: true } } },
+        include: {
+          options: {
+            include: { ingredient: true },
+            orderBy: { ingredient: { name: "asc" } },
+          },
+        },
       },
       includes: { include: { ingredient: true } },
     },

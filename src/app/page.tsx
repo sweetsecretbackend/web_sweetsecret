@@ -85,7 +85,7 @@ export default async function HomePage() {
             Elige la ocasión
           </span>
           <h2 className="mx-auto max-w-2xl font-[family-name:var(--font-cormorant)] text-3xl font-semibold text-[#40382d] sm:text-4xl">
-            Tres cajas. Mil formas de{" "}
+            Mil formas de{" "}
             <span className="italic text-[#c97e74]">sorprender.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#6b5f52]">
