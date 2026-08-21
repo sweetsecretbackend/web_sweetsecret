@@ -30,11 +30,31 @@ type Listener = () => void;
 
 const listeners = new Set<Listener>();
 
+// Guards against carts saved by an older version of this app (e.g. the
+// pre-box-catalog shape, which had no `selections` array) still sitting in
+// a returning visitor's localStorage — those lines no longer correspond to
+// anything purchasable, so they're dropped instead of crashing the app.
+function isValidCartItem(item: unknown): item is CartItem {
+  if (!item || typeof item !== "object") return false;
+  const i = item as Partial<CartItem>;
+  return (
+    typeof i.id === "string" &&
+    typeof i.boxTypeId === "string" &&
+    typeof i.name === "string" &&
+    typeof i.unitPrice === "number" &&
+    typeof i.quantity === "number" &&
+    Array.isArray(i.selections)
+  );
+}
+
 function readFromStorage(): CartItem[] {
   if (typeof window === "undefined") return [];
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidCartItem);
   } catch {
     return [];
   }

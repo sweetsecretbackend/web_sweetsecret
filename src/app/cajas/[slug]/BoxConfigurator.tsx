@@ -162,24 +162,11 @@ export function BoxConfigurator({ box }: { box: BoxTypeDetail }) {
       <div className="mt-10 flex flex-col gap-8">
         {box.slots.map((slot) =>
           CAROUSEL_SLOTS.has(slot.name) ? (
-            <div key={slot.id}>
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-[family-name:var(--font-cormorant)] text-xl font-semibold text-[#40382d]">
-                  {slot.name}
-                </h2>
-                <span className="text-xs text-[#a99486]">Elige 1</span>
-              </div>
-              {slot.description && (
-                <p className="mt-1 text-sm text-[#6b5f52]">{slot.description}</p>
-              )}
-              <div className="mt-3">
-                <OptionCarousel
-                  options={slot.options}
-                  label={slot.name}
-                  onSelect={(ingredientId) => setOption(slot, ingredientId)}
-                />
-              </div>
-            </div>
+            <OptionCarousel
+              key={slot.id}
+              slot={slot}
+              onSelect={(ingredientId) => setOption(slot, ingredientId)}
+            />
           ) : (
             <SlotPicker
               key={slot.id}

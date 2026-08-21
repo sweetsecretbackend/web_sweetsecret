@@ -36,3 +36,42 @@ body {
 button:not(:disabled) {
   cursor: pointer;
 }
+
+/* Slide+fade used by the box-configurator option carousel when the active
+   card changes, direction-aware (entering from the side it came from). */
+@keyframes carousel-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes carousel-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes carousel-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="animation"] {
+    animation-duration: 0.001ms !important;
+  }
+}

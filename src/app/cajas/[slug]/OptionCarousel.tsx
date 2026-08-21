@@ -2,120 +2,188 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import type { Ingredient } from "@/lib/types";
-
-const CARD_LARGE = 150;
-const CARD_SMALL = 76;
-const GAP = 12;
+import type { BoxSlot } from "@/lib/types";
 
 export function OptionCarousel({
-  options,
+  slot,
   onSelect,
-  label,
 }: {
-  options: Ingredient[];
-  onSelect: (id: string) => void;
-  label: string;
+  slot: BoxSlot;
+  onSelect: (ingredientId: string) => void;
 }) {
-  // Always starts at the leftmost option, regardless of any prior
-  // selection — so nothing peeks on the left until the customer has
-  // actually moved forward at least once.
-  const [index, setIndex] = useState(0);
-  const isFirst = index === 0;
-  const isLast = index === options.length - 1;
+  const options = slot.options;
+  const [activeIndex, setActiveIndex] = useState(0);
+  // Which side the new active card should slide in from, so clicking a
+  // side card animates the same way as using the arrow that would've
+  // reached it.
+  const [direction, setDirection] = useState<1 | -1>(1);
 
   useEffect(() => {
     if (options.length === 0) return;
-    onSelect(options[index].id);
+    onSelect(options[activeIndex].id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, options]);
+  }, [activeIndex, options]);
 
   if (options.length === 0) return null;
 
-  function go(delta: number) {
-    setIndex((i) => Math.max(0, Math.min(options.length - 1, i + delta)));
-  }
+  const prev = () => {
+    setDirection(-1);
+    setActiveIndex((i) => (i - 1 + options.length) % options.length);
+  };
+  const next = () => {
+    setDirection(1);
+    setActiveIndex((i) => (i + 1) % options.length);
+  };
+  const goTo = (i: number, dir: 1 | -1) => {
+    setDirection(dir);
+    setActiveIndex(i);
+  };
 
-  const widths = options.map((_, i) => (i === index ? CARD_LARGE : CARD_SMALL));
-  const centerOffsets = widths.map((_, i) => {
-    const before = widths.slice(0, i).reduce((a, b) => a + b, 0) + i * GAP;
-    return before + widths[i] / 2;
-  });
-  const shift = centerOffsets[index];
+  const prevIndex = (activeIndex - 1 + options.length) % options.length;
+  const nextIndex = (activeIndex + 1) % options.length;
+  const showSides = options.length > 1;
+  const active = options[activeIndex];
+  const animationName = direction === 1 ? "carousel-in-right" : "carousel-in-left";
 
   return (
-    <div className="flex items-center gap-2 sm:gap-4">
-      <button
-        type="button"
-        onClick={() => go(-1)}
-        disabled={isFirst}
-        aria-label={`${label} anterior`}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfd4cb] text-[#514539] transition hover:border-[#c97e74] hover:text-[#c97e74] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#dfd4cb] disabled:hover:text-[#514539]"
-      >
-        ‹
-      </button>
+    <div className="w-full rounded-3xl bg-[#f4efea] p-1">
+      <div className="flex flex-col gap-6 rounded-[20px] bg-[#faf9f5] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:p-10">
+        <div className="flex shrink-0 flex-col items-center gap-4 text-center sm:w-[185px] sm:items-start">
+          <span className="w-fit rounded-md bg-[#a89b85]/[0.13] px-3 py-1 text-xl font-semibold tracking-[1px] text-[#a89b85] sm:text-2xl">
+            {slot.name}
+          </span>
+          {slot.description && (
+            <p className="text-center text-[13px] leading-5 text-[#665e4e]">
+              {slot.description}
+            </p>
+          )}
+        </div>
 
-      <div className="relative h-[200px] flex-1 overflow-hidden">
-        <div
-          className="absolute top-0 flex items-start"
-          style={{
-            left: "50%",
-            gap: `${GAP}px`,
-            transform: `translateX(-${shift}px)`,
-            transition: "transform 400ms ease-out",
-          }}
-        >
-          {options.map((option, i) => {
-            const focused = i === index;
-            const width = widths[i];
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                className="flex shrink-0 flex-col items-center gap-2 text-center"
-                style={{ width, transition: "width 400ms ease-out" }}
-              >
-                <div
-                  className={`relative aspect-square w-full overflow-hidden rounded-2xl border bg-[#f5ede3] transition-all duration-400 ${
-                    focused
-                      ? "border-[#c97e74] shadow-[0_14px_30px_-14px_rgba(90,65,45,0.45)]"
-                      : "border-[#e4dbd3] opacity-70"
-                  }`}
-                >
-                  {option.imageUrl && (
-                    <Image
-                      src={option.imageUrl}
-                      alt={option.name}
-                      fill
-                      sizes={`${CARD_LARGE}px`}
-                      className="object-cover"
-                    />
-                  )}
-                </div>
-                {focused && (
-                  <div>
-                    <p className="text-sm font-medium text-[#40382d]">{option.name}</p>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#c97e74]">
-                      Seleccionado
-                    </p>
-                  </div>
+        <div className="flex flex-1 items-center justify-center gap-2 sm:gap-4">
+          <button
+            type="button"
+            onClick={prev}
+            disabled={!showSides}
+            aria-label={`${slot.name} anterior`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#665e4e] shadow-[0_2px_6px_rgba(0,0,0,0.05)] transition hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:h-9 sm:w-9"
+          >
+            <ChevronLeft />
+          </button>
+
+          <div className="flex items-center justify-center gap-1.5 sm:gap-3">
+            {showSides && (
+              <SideCard option={options[prevIndex]} onClick={() => goTo(prevIndex, -1)} />
+            )}
+
+            <div
+              key={active.id}
+              className="flex flex-col items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_8px_16px_rgba(0,0,0,0.05)] sm:gap-3 sm:rounded-[20px] sm:p-3"
+              style={{ animation: `${animationName} 350ms ease-out` }}
+            >
+              <div className="relative h-[92px] w-[92px] overflow-hidden rounded-xl bg-[#f5ede3] sm:h-[138px] sm:w-[138px] sm:rounded-2xl">
+                {active.imageUrl && (
+                  <Image
+                    src={active.imageUrl}
+                    alt={active.name}
+                    fill
+                    sizes="(min-width: 640px) 138px, 92px"
+                    className="object-cover"
+                  />
                 )}
-              </button>
-            );
-          })}
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-[11px] font-semibold text-[#665e4e] sm:text-[13px]">
+                  {active.name}
+                </span>
+                <span className="text-[9px] font-medium uppercase tracking-wider text-[#a89b85] sm:text-[10px]">
+                  Seleccionado
+                </span>
+              </div>
+            </div>
+
+            {showSides && (
+              <SideCard option={options[nextIndex]} onClick={() => goTo(nextIndex, 1)} />
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={next}
+            disabled={!showSides}
+            aria-label={`${slot.name} siguiente`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#665e4e] shadow-[0_2px_6px_rgba(0,0,0,0.05)] transition hover:scale-105 disabled:pointer-events-none disabled:opacity-0 sm:h-9 sm:w-9"
+          >
+            <ChevronRight />
+          </button>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => go(1)}
-        disabled={isLast}
-        aria-label={`${label} siguiente`}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfd4cb] text-[#514539] transition hover:border-[#c97e74] hover:text-[#c97e74] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#dfd4cb] disabled:hover:text-[#514539]"
-      >
-        ›
-      </button>
     </div>
+  );
+}
+
+function SideCard({
+  option,
+  onClick,
+}: {
+  option: BoxSlot["options"][number];
+  onClick: () => void;
+}) {
+  return (
+    <button
+      key={option.id}
+      type="button"
+      onClick={onClick}
+      style={{ animation: "carousel-fade-in 350ms ease-out" }}
+      className="flex w-[52px] shrink-0 flex-col items-center gap-1.5 sm:w-[84px] sm:gap-2"
+    >
+      <div className="relative h-[52px] w-[52px] overflow-hidden rounded-lg bg-[#f5ede3] opacity-70 sm:h-[84px] sm:w-[84px] sm:rounded-xl">
+        {option.imageUrl && (
+          <Image
+            src={option.imageUrl}
+            alt={option.name}
+            fill
+            sizes="(min-width: 640px) 84px, 52px"
+            className="object-cover"
+          />
+        )}
+      </div>
+      <span className="hidden w-full truncate text-center text-[10px] text-[#665e4e] sm:block">
+        {option.name}
+      </span>
+    </button>
+  );
+}
+
+function ChevronLeft() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+    >
+      <polyline points="15 18 9 12 15 6" />
+    </svg>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+    >
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
   );
 }
