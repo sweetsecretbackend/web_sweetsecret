@@ -37,41 +37,22 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-/* Slide+fade used by the box-configurator option carousel when the active
-   card changes, direction-aware (entering from the side it came from). */
-@keyframes carousel-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(18px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
+/* Crossfade used by the box-configurator option carousel: the incoming
+   photo fades in on top of the outgoing one (which stays put underneath),
+   so there's never a blank gap between images. */
+.carousel-crossfade {
+  transition: opacity 300ms ease-out;
 }
 
-@keyframes carousel-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-18px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-@keyframes carousel-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* Slide + scale used by the option carousel cards when the active option
+   changes — animates transform (position/size) and opacity together. */
+.carousel-card {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [style*="animation"] {
-    animation-duration: 0.001ms !important;
+  .carousel-crossfade,
+  .carousel-card {
+    transition-duration: 0.001ms;
   }
 }

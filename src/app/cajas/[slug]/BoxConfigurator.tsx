@@ -159,7 +159,7 @@ export function BoxConfigurator({ box }: { box: BoxTypeDetail }) {
         </div>
       </div>
 
-      <div className="mt-10 flex flex-col gap-8">
+      <div className="mt-6 flex flex-col ">
         {box.slots.map((slot) =>
           CAROUSEL_SLOTS.has(slot.name) ? (
             <OptionCarousel
