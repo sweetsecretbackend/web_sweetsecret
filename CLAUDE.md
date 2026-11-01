@@ -96,7 +96,7 @@ El esquema actual (`prisma/schema.prisma`) solo modela cajas (`BoxType`, `BoxSlo
 No se hace todo de golpe. Orden previsto:
 
 0. ✅ **Preparación**: actualizar este archivo, instalar las herramientas de diseño y capturas, y borrar el diseño antiguo conservando la lógica. Hecho: se borraron `src/components/`, el configurador antiguo, `/contacto`, el mockup, los SVG de plantilla y las fuentes. Las rutas con lógica quedaron como **esqueletos HTML sin estilos pero funcionales**, marcados con `// Esqueleto sin diseño (Fase 0)` (incluido `src/app/cart/CheckoutForm.tsx`, que conserva el envío a `createCheckoutSession`), y se sustituyen al llegar a su fase.
-1. **Exploración de diseño**: proponer varias opciones de portada y de componentes clave (tarjeta de producto, tarjeta de caja, paso del constructor). Revisarlas con capturas en escritorio y móvil, y elegir un camino con el desarrollador.
+1. ✅ **Exploración de diseño**: elegido el mundo **"Alicatado"** (azulejo de Talavera): la tienda es una pared de piezas separadas por juntas, cada pieza es un producto o una sección, las cajas son paneles terminados y "Crea tu regalo" esmalta piezas de bizcocho. El contexto de producto está en `PRODUCT.md`, el contrato de dirección (paleta, tipografía, primer pantallazo, interacción firma) en `.impeccable/surfaces/src-app-page-tsx.md`, y el boceto elegido en `.impeccable/mocks/decision/assigned.html`. Leerlos antes de tocar cualquier UI pública.
 2. **Sistema visual base**: tokens (color, tipografía, espaciado), layout (header, footer, menú móvil, drawer del carrito), portada y estados vacíos.
 3. **Modelo de datos**: cambios de esquema descritos arriba (`npx prisma db push`).
 4. **Productos**: catálogo por categoría y ficha de producto.

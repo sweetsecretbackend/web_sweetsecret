@@ -51,3 +51,6 @@ next-env.d.ts
 
 # capturas de diseño
 /screenshots/
+
+# capturas de revisión de impeccable
+/.impeccable/review/

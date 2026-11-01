@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estándar — boceto</title>
+<style>
+  :root{--fondo:#fbf7f3;--rubor:#e9c9c0;--carbon:#2d2622;--acento:#b5655a}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--fondo);font-family:system-ui,sans-serif;color:var(--carbon);height:100vh;overflow:hidden}
+  header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;border-bottom:1px solid #eadfd8}
+  .logo{font-family:Georgia,serif;font-size:26px}
+  nav{display:flex;gap:32px;font-size:15px}
+  .hero{display:grid;grid-template-columns:1fr 1.1fr;height:430px}
+  .hero .txt{padding:64px 56px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+  .hero h1{font-family:Georgia,serif;font-weight:400;font-size:56px;line-height:1.05}
+  .hero .img{background:repeating-linear-gradient(45deg,#e8ddd5 0 12px,#e1d4ca 12px 24px);display:grid;place-items:center;font-size:13px}
+  .btn{align-self:flex-start;background:var(--carbon);color:#fff;padding:14px 26px;border-radius:4px}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:32px 56px}
+  .card{height:300px;background:var(--rubor);border-radius:8px;padding:28px;display:flex;flex-direction:column;justify-content:flex-end}
+  .card h2{font-family:Georgia,serif;font-weight:400;font-size:34px}
+</style>
+</head>
+<body>
+<header><span class="logo">Sweet Secret</span><nav><span>Productos</span><span>Regalos</span><span>Crea tu regalo</span><span>Cesta (0)</span></nav></header>
+<section class="hero"><div class="txt"><h1>Pequeños detalles, grandes momentos</h1><p>Velas, joyas, delicias y cajas de regalo.</p><span class="btn">Ver regalos</span></div><div class="img">foto · admin</div></section>
+<section class="dos"><div class="card"><h2>Productos</h2><p>Velas y aromas · Joyas · Delicias</p></div><div class="card" style="background:#d9c3b0"><h2>Regalos</h2><p>Cajas prediseñadas · Crea tu regalo</p></div></section>
+</body>
+</html>

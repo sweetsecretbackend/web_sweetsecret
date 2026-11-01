@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja de bombones — boceto</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--choco:#3a231e;--choco2:#4d2f28;--pralin:#e8b6aa;--glassine:#f3e7dc;--foil:#c09048;--tinta:#2b1915}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--choco);font-family:"Hanken Grotesk",system-ui,sans-serif;color:var(--glassine);height:100vh;overflow:hidden}
+  header{height:64px;border-bottom:1px solid var(--foil);display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+  header .logo{font-family:Gloock,serif;font-size:28px}
+  header nav{display:flex;gap:32px;font-size:15px;font-weight:500}
+  main{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;padding:36px 40px;height:calc(100vh - 64px)}
+  .caja{background:var(--choco2);border:8px solid var(--pralin);border-radius:14px;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:14px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+  .hueco{background:var(--glassine);border-radius:50% 50% 46% 46%/44% 44% 56% 56%;color:var(--tinta);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;position:relative}
+  .hueco .n{position:absolute;top:12px;left:16px;font-family:Gloock,serif;font-size:20px;color:var(--foil)}
+  .hueco h3{font-family:Gloock,serif;font-weight:400;font-size:26px}
+  .hueco p{font-size:13px;margin-top:6px}
+  .hueco.vacio{background:transparent;border:2px dashed var(--pralin);color:var(--pralin)}
+  .mapa{background:var(--glassine);color:var(--tinta);border-radius:6px;padding:32px;display:flex;flex-direction:column;gap:18px}
+  .mapa h1{font-family:Gloock,serif;font-weight:400;font-size:48px;line-height:1.02}
+  .mapa ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--foil);padding-top:16px}
+  .mapa li{display:flex;gap:12px;font-size:15px}
+  .mapa li b{font-family:Gloock,serif;color:var(--foil);font-weight:400}
+  .btn{margin-top:auto;background:var(--choco);color:var(--glassine);padding:16px 22px;border-radius:999px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<header><span class="logo">Sweet Secret</span><nav><span>Productos</span><span>Regalos</span><span>Entrar</span><span>Cesta (0)</span></nav></header>
+<main>
+  <div class="caja">
+    <div class="hueco"><span class="n">1</span><h3>Velas y aromas</h3><p>foto · admin</p></div>
+    <div class="hueco"><span class="n">2</span><h3>Joyas</h3><p>foto · admin</p></div>
+    <div class="hueco"><span class="n">3</span><h3>Delicias</h3><p>foto · admin</p></div>
+    <div class="hueco"><span class="n">4</span><h3>Care &amp; Cozy</h3><p>caja prediseñada</p></div>
+    <div class="hueco"><span class="n">5</span><h3>Mom &amp; Baby</h3><p>caja prediseñada</p></div>
+    <div class="hueco vacio"><span class="n">6</span><h3>Crea tu regalo</h3><p>rellena tu caja</p></div>
+  </div>
+  <aside class="mapa">
+    <h1>Abre la caja. Cada hueco, un regalo.</h1>
+    <ol>
+      <li><b>1–3</b> Productos sueltos: velas, joyas y delicias.</li>
+      <li><b>4–5</b> Cajas ya pensadas, con su contenido a la vista.</li>
+      <li><b>6</b> Tu propia caja, hueco a hueco.</li>
+    </ol>
+    <span class="btn">Crea tu regalo</span>
+  </aside>
+</main>
+</body>
+</html>
