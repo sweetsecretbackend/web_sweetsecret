@@ -10,7 +10,7 @@ export default async function SignupPage({
   const { error } = await searchParams;
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       <h1>Crear cuenta</h1>
       {error && <p role="alert">{error}</p>}
       <form action={signup}>
@@ -19,7 +19,7 @@ export default async function SignupPage({
         <input name="password" type="password" placeholder="Contraseña" required minLength={6} />
         <button type="submit">Registrarme</button>
       </form>
-      <p>
+      <p className="pieza pieza-estano p-6">
         ¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link>
       </p>
     </div>

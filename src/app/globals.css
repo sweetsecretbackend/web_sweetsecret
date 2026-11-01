@@ -1,1 +1,136 @@
 @import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────
+   Mundo "Alicatado" — ver .impeccable/surfaces/src-app-page-tsx.md
+   La página es una pared: piezas (.pieza) separadas por la llaga.
+   ────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Esmaltes */
+  --color-llaga: #3b2722;      /* junta de manganeso: fondo y tinta oscura */
+  --color-miel: #e7a935;       /* esmalte amarillo */
+  --color-naranja: #cf6a2c;    /* esmalte naranja */
+  --color-cobre: #3f7a55;      /* verde cobre: SOLO lo activo/seleccionado */
+  --color-estano: #f4ead7;     /* blanco estannífero: piezas de contenido */
+  --color-bizcocho: #d9b48f;   /* barro sin esmaltar: vacío / pendiente */
+  --color-tinta: #2a1a16;      /* texto sobre esmalte claro */
+  --color-tinta-suave: #5c4038;/* texto secundario sobre estaño/miel */
+
+  --font-display: var(--font-young-serif), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+
+  --spacing-llaga: 6px;
+  --radius-pieza: 4px;
+
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: var(--color-bizcocho) var(--color-llaga);
+  }
+  body {
+    background: var(--color-llaga);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-miel); color: var(--color-tinta); }
+  :focus-visible {
+    outline: 2px solid var(--color-cobre);
+    outline-offset: 3px;
+    border-radius: var(--radius-pieza);
+  }
+  input, textarea, select { caret-color: var(--color-naranja); }
+}
+
+@layer components {
+  /* Pared: rejilla con llaga entre piezas */
+  .muro {
+    display: grid;
+    gap: var(--spacing-llaga);
+  }
+
+  /* Pieza de azulejo: esquinas apenas redondeadas y un vidriado sutil */
+  .pieza {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-pieza);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -12px 28px rgb(0 0 0 / 0.07);
+  }
+  .pieza-estano { background: var(--color-estano); color: var(--color-tinta); }
+  .pieza-miel { background: var(--color-miel); color: var(--color-tinta); }
+  .pieza-naranja { background: var(--color-naranja); color: var(--color-estano); }
+  .pieza-cobre { background: var(--color-cobre); color: var(--color-estano); }
+
+  /* Bizcocho: lo que aún no está esmaltado (vacío, pendiente, sin foto) */
+  .pieza-bizcocho {
+    background: var(--color-bizcocho);
+    color: var(--color-llaga);
+    box-shadow: inset 0 0 0 2px rgb(59 39 34 / 0.28);
+    outline: 1px dashed rgb(59 39 34 / 0.35);
+    outline-offset: -7px;
+  }
+
+  /* Motivo de cenefa: geometría de cuarto de círculo en las esquinas
+     y botón central, como las piezas de borde de Talavera. */
+  .motivo {
+    background:
+      radial-gradient(circle at 50% 50%, var(--color-naranja) 0 22%, transparent 23%),
+      radial-gradient(circle at 0 0, var(--color-cobre) 0 30%, transparent 31%),
+      radial-gradient(circle at 100% 100%, var(--color-cobre) 0 30%, transparent 31%),
+      radial-gradient(circle at 100% 0, var(--color-estano) 0 14%, transparent 15%),
+      radial-gradient(circle at 0 100%, var(--color-estano) 0 14%, transparent 15%),
+      var(--color-miel);
+  }
+
+  /* Mosaico: el motivo repetido en piezas pequeñas. Ocupa el lugar de una
+     foto que la admin aún no ha subido. */
+  .mosaico {
+    background:
+      radial-gradient(circle at 50% 50%, var(--color-naranja) 0 18%, transparent 19%),
+      radial-gradient(circle at 0 0, var(--color-cobre) 0 26%, transparent 27%),
+      radial-gradient(circle at 100% 100%, var(--color-cobre) 0 26%, transparent 27%),
+      var(--color-miel);
+    background-size: 56px 56px;
+    box-shadow: inset 0 0 0 9999px rgb(244 234 215 / 0.55);
+  }
+
+  /* Pieza clicable: respuesta táctil al pulsar */
+  .pieza-enlace {
+    transition-property: translate, box-shadow, filter;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-salida);
+  }
+  @media (hover: hover) {
+    .pieza-enlace:hover {
+      translate: 0 -2px;
+      filter: brightness(1.03);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        0 8px 18px -8px rgb(0 0 0 / 0.55);
+    }
+  }
+  .pieza-enlace:active { scale: 0.99; }
+
+  .cifra { font-variant-numeric: tabular-nums; }
+
+  .foto-pieza { outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

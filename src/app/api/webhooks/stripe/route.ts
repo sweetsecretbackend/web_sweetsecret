@@ -107,27 +107,33 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     `[stripe webhook] Resolved card: brand=${cardBrand} last4=${cardLast4}`,
   );
 
+  const KINDS = { product: "PRODUCT", box: "BOX", custom: "CUSTOM_GIFT" } as const;
+
   const orderItems = lineItems.data
     .map((item) => {
       const product = item.price?.product;
       const isRealProduct = typeof product === "object" && product && !product.deleted;
       const stripeProduct = isRealProduct ? (product as Stripe.Product) : null;
-      const boxTypeId = stripeProduct?.metadata?.box_type_id;
+      const meta = stripeProduct?.metadata ?? {};
+      const kind = KINDS[meta.kind as keyof typeof KINDS];
 
-      if (!boxTypeId || !item.quantity) return null;
+      if (!kind || !item.quantity) return null;
 
-      let selections: { slotName: string; ingredientName: string }[] = [];
+      let selections: { label: string; value: string }[] = [];
       try {
-        selections = JSON.parse(stripeProduct?.metadata?.selections ?? "[]");
+        selections = JSON.parse(meta.selections ?? "[]");
       } catch {
         selections = [];
       }
 
       return {
-        boxTypeId,
-        boxTypeName: stripeProduct?.name ?? "Caja",
+        kind,
+        productId: meta.product_id || null,
+        boxTypeId: meta.box_type_id || null,
+        name: stripeProduct?.name ?? "Artículo",
         imageUrl: stripeProduct?.images?.[0] ?? null,
         selections,
+        backorder: meta.backorder === "1",
         quantity: item.quantity,
         unitPrice: (item.price?.unit_amount ?? 0) / 100,
       };
@@ -136,7 +142,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (orderItems.length === 0) {
     console.error(
-      `[stripe webhook] Session ${session.id} has 0 matchable order items — line items couldn't be matched back to box types (missing box_type_id metadata?)`,
+      `[stripe webhook] Session ${session.id} has 0 matchable order items — line items have no recognizable "kind" metadata`,
     );
   }
 

@@ -77,97 +77,138 @@ model Verification {
 
 // --- App schema ---
 //
-// A "product" here is a semi-customizable gift box (BoxType), not a flat
-// SKU. Each BoxType has some fixed contents (BoxTypeInclude — always in the
-// box, not chosen) and some configurable slots (BoxSlot, e.g. "Joya",
-// "Dulce", "Extras para la pareja"), each offering a set of Ingredient
-// options (BoxSlotOption). A slot's selectionType controls whether the
-// customer must pick exactly one, may optionally pick one, or may pick any
-// number of its options.
+// Todo el contenido del catálogo vive aquí y se gestiona desde /admin:
+// nada de productos, cajas, precios ni imágenes en el código.
 
-enum SlotSelectionType {
-  SINGLE_REQUIRED
-  SINGLE_OPTIONAL
-  MULTI_OPTIONAL
+// Las tres categorías de producto individual. Son estructura del negocio
+// (definen las secciones de /productos); su nombre visible está en
+// src/lib/catalog.ts.
+enum ProductCategory {
+  VELAS_AROMAS
+  JOYAS
+  DELICIAS
 }
 
-model BoxType {
-  id          String   @id @default(uuid())
-  slug        String   @unique
+// Producto individual. Misma estructura para cualquier categoría.
+// Sin stock no se puede comprar (los productos no admiten encargo).
+model Product {
+  id          String          @id @default(uuid())
   name        String
-  tagline     String?
   description String?
-  highlight   String?  @map("highlight")
-  basePrice   Decimal  @map("base_price") @db.Decimal(10, 2)
-  imageUrl    String?  @map("image_url")
-  isActive    Boolean  @default(true) @map("is_active")
-  order       Int      @default(0)
-  createdAt   DateTime @default(now()) @map("created_at")
+  tag         String?
+  category    ProductCategory
+  price       Decimal         @db.Decimal(10, 2)
+  stock       Int             @default(0)
+  isOffer     Boolean         @default(false) @map("is_offer")
+  isActive    Boolean         @default(true) @map("is_active")
+  imageUrl    String?         @map("image_url")
+  order       Int             @default(0)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
 
-  slots      BoxSlot[]
-  includes   BoxTypeInclude[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+
+  @@index([category, isActive])
+  @@map("products")
+}
+
+// Variante de un producto (p. ej. el aroma de una vela). Comparte el stock
+// del producto: no hay stock por variante.
+model ProductVariant {
+  id        String  @id @default(uuid())
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  order     Int     @default(0)
+
+  @@map("product_variants")
+}
+
+// Caja prediseñada. Precio y stock propios (independientes de los
+// productos). price es opcional: sin precio se muestra "Precio próximamente"
+// y no se puede comprar. allowBackorder permite comprarla por encargo
+// cuando stock = 0. El packaging premium va incluido en el precio.
+model BoxType {
+  id                     String   @id @default(uuid())
+  slug                   String   @unique
+  name                   String
+  tagline                String?
+  description            String?
+  price                  Decimal? @db.Decimal(10, 2)
+  stock                  Int      @default(0)
+  allowBackorder         Boolean  @default(true) @map("allow_backorder")
+  // Muestra el apartado de personalización (foto, carta, QR musical).
+  // Por ahora es solo visual: no recoge datos ni cobra.
+  personalizationEnabled Boolean  @default(false) @map("personalization_enabled")
+  imageUrl               String?  @map("image_url")
+  isActive               Boolean  @default(true) @map("is_active")
+  order                  Int      @default(0)
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  components BoxComponent[]
   orderItems OrderItem[]
 
   @@map("box_types")
 }
 
-model BoxSlot {
-  id            String            @id @default(uuid())
-  boxTypeId     String            @map("box_type_id")
-  boxType       BoxType           @relation(fields: [boxTypeId], references: [id], onDelete: Cascade)
-  name          String
-  description   String?
-  selectionType SlotSelectionType @map("selection_type")
-  order         Int               @default(0)
+// Componente del contenido de una caja, definido libremente dentro de la
+// caja (no depende de un producto del catálogo). Sin opciones es fijo; con
+// opciones, el cliente elige exactamente una.
+model BoxComponent {
+  id          String  @id @default(uuid())
+  boxTypeId   String  @map("box_type_id")
+  boxType     BoxType @relation(fields: [boxTypeId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  imageUrl    String? @map("image_url")
+  order       Int     @default(0)
 
-  options BoxSlotOption[]
+  options BoxComponentOption[]
 
-  @@map("box_slots")
+  @@map("box_components")
 }
 
-// The shared catalog of things that can go inside a box: jewelry, candy,
-// baby items, beauty items, couple extras, and the fixed staples (candle,
-// body oil, face mask). extraPrice is 0 for anything included at no
-// surcharge; a positive amount is added to the box's basePrice when chosen.
-model Ingredient {
+model BoxComponentOption {
+  id          String       @id @default(uuid())
+  componentId String       @map("component_id")
+  component   BoxComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  name        String
+  imageUrl    String?      @map("image_url")
+  order       Int          @default(0)
+
+  @@map("box_component_options")
+}
+
+// Presentación de regalo para "Crea tu regalo" (caja, papel de seda,
+// cinta, tarjeta...). Precio visible y propio.
+model GiftPresentation {
   id          String   @id @default(uuid())
   name        String
   description String?
+  price       Decimal  @db.Decimal(10, 2)
   imageUrl    String?  @map("image_url")
-  category    String?
-  extraPrice  Decimal  @default(0) @map("extra_price") @db.Decimal(10, 2)
   isActive    Boolean  @default(true) @map("is_active")
+  order       Int      @default(0)
   createdAt   DateTime @default(now()) @map("created_at")
 
-  slotOptions BoxSlotOption[]
-  includedIn  BoxTypeInclude[]
-
-  @@map("ingredients")
+  @@map("gift_presentations")
 }
 
-model BoxSlotOption {
-  id           String     @id @default(uuid())
-  boxSlotId    String     @map("box_slot_id")
-  boxSlot      BoxSlot    @relation(fields: [boxSlotId], references: [id], onDelete: Cascade)
-  ingredientId String     @map("ingredient_id")
-  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+// Imágenes visuales del sitio (logo, portada, categorías...), una por
+// posición (key). Las gestiona la admin con el editor visual: cada posición
+// guarda la imagen y cómo encuadrarla (punto focal en % y zoom).
+model SiteImage {
+  key       String   @id
+  url       String
+  alt       String   @default("")
+  focalX    Float    @default(50) @map("focal_x")
+  focalY    Float    @default(50) @map("focal_y")
+  zoom      Float    @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@unique([boxSlotId, ingredientId])
-  @@map("box_slot_options")
-}
-
-// Fixed contents of a box that the customer does not choose (candle, body
-// oil, face mask...). Modeled as rows (not hardcoded copy) so admin can
-// change what's "always included" per box later without a new migration.
-model BoxTypeInclude {
-  id           String     @id @default(uuid())
-  boxTypeId    String     @map("box_type_id")
-  boxType      BoxType    @relation(fields: [boxTypeId], references: [id], onDelete: Cascade)
-  ingredientId String     @map("ingredient_id")
-  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
-
-  @@unique([boxTypeId, ingredientId])
-  @@map("box_type_includes")
+  @@map("site_images")
 }
 
 model Order {
@@ -195,22 +236,33 @@ model Order {
   @@map("orders")
 }
 
-model OrderItem {
-  id        String   @id @default(uuid())
-  orderId   String   @map("order_id")
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  boxTypeId String?  @map("box_type_id")
-  boxType   BoxType? @relation(fields: [boxTypeId], references: [id], onDelete: SetNull)
-  quantity  Int
-  unitPrice Decimal  @map("unit_price") @db.Decimal(10, 2)
+enum OrderItemKind {
+  PRODUCT
+  BOX
+  CUSTOM_GIFT
+}
 
-  // Snapshots taken at purchase time, so a historic order keeps showing
-  // exactly what was bought even if the box type or ingredients are later
-  // renamed/removed from the catalog.
-  boxTypeName String  @map("box_type_name")
-  imageUrl    String? @map("image_url")
-  // [{ slotName: string, ingredientName: string }, ...]
-  selections  Json
+model OrderItem {
+  id        String        @id @default(uuid())
+  orderId   String        @map("order_id")
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      OrderItemKind
+  productId String?       @map("product_id")
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  boxTypeId String?       @map("box_type_id")
+  boxType   BoxType?      @relation(fields: [boxTypeId], references: [id], onDelete: SetNull)
+  quantity  Int
+  unitPrice Decimal       @map("unit_price") @db.Decimal(10, 2)
+
+  // Snapshots en el momento de la compra, para que un pedido histórico
+  // siga mostrando exactamente lo comprado aunque el catálogo cambie.
+  name       String
+  imageUrl   String? @map("image_url")
+  // [{ label: string, value: string }, ...] — variante elegida, opciones
+  // de componentes, productos del regalo personalizado, presentación...
+  selections Json
+  // Encargo: la caja se compró sin stock.
+  backorder  Boolean @default(false)
 
   @@map("order_items")
 }

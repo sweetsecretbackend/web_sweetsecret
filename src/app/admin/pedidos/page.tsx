@@ -14,8 +14,8 @@ export default async function AdminOrdersPage() {
       {orders.map((order) => {
         const selections = (s: unknown) =>
           Array.isArray(s)
-            ? (s as { slotName: string; ingredientName: string }[])
-                .map((x) => `${x.slotName}: ${x.ingredientName}`)
+            ? (s as { label: string; value: string }[])
+                .map((x) => `${x.label}: ${x.value}`)
                 .join(", ")
             : "";
 
@@ -29,7 +29,7 @@ export default async function AdminOrdersPage() {
             <ul>
               {order.items.map((item) => (
                 <li key={item.id}>
-                  {item.quantity} × {item.boxTypeName} ({Number(item.unitPrice).toFixed(2)} €){" "}
+                  {item.quantity} × {item.name} ({Number(item.unitPrice).toFixed(2)} €){item.backorder ? " · POR ENCARGO" : ""}{" "}
                   {selections(item.selections)}
                 </li>
               ))}

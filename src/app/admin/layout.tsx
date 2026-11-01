@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session.user.isAdmin) redirect("/");
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       <nav>
         Admin: <Link href="/admin">Catálogo</Link> · <Link href="/admin/pedidos">Pedidos</Link>
       </nav>

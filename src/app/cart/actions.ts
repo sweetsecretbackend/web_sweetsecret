@@ -6,18 +6,8 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { getShippingCost } from "@/lib/shipping";
+import { priceCartLines, type CheckoutLine } from "@/lib/pricing";
 import type { ShippingAddress } from "@/lib/types";
-
-interface CartLineSelection {
-  slotId: string;
-  ingredientId: string;
-}
-
-interface CartLine {
-  boxTypeId: string;
-  quantity: number;
-  selections: CartLineSelection[];
-}
 
 function readAddress(formData: FormData): ShippingAddress {
   return {
@@ -84,9 +74,14 @@ export async function createCheckoutSession(formData: FormData) {
     return { ok: false, message: "Debes iniciar sesión para confirmar el pedido." };
   }
 
-  const lines: CartLine[] = JSON.parse(formData.get("lines") as string);
-  if (!lines || lines.length === 0) {
-    return { ok: false, message: "El carrito está vacío." };
+  let lines: CheckoutLine[];
+  try {
+    lines = JSON.parse(formData.get("lines") as string);
+  } catch {
+    return { ok: false, message: "No se pudo leer la cesta." };
+  }
+  if (!Array.isArray(lines) || lines.length === 0) {
+    return { ok: false, message: "La cesta está vacía." };
   }
 
   const address = readAddress(formData);
@@ -100,101 +95,39 @@ export async function createCheckoutSession(formData: FormData) {
 
   if (saveAddress) {
     await saveShippingAddress(formData).catch(() => {
-      // Non-fatal: the order can still proceed even if saving for later fails.
+      // No es fatal: el pedido puede seguir aunque no se guarde la dirección.
     });
   }
 
-  // Prices are always recomputed from the DB rather than trusted from the
-  // client: we re-fetch each box type and its slots/options, then validate
-  // that every submitted selection is actually a legal option for its slot
-  // (and that required slots were filled), before pricing anything.
-  const boxTypeIds = [...new Set(lines.map((l) => l.boxTypeId))];
-
-  let boxTypes;
-  let slots;
-  try {
-    [boxTypes, slots] = await Promise.all([
-      db.boxType.findMany({ where: { id: { in: boxTypeIds } } }),
-      db.boxSlot.findMany({
-        where: { boxTypeId: { in: boxTypeIds } },
-        include: { options: { include: { ingredient: true } } },
-      }),
-    ]);
-  } catch {
-    return { ok: false, message: "No se pudieron validar las cajas del carrito." };
+  // Precios, stock y opciones se recalculan siempre contra la base de datos;
+  // lo que manda el cliente solo dice qué quiere, nunca cuánto cuesta.
+  const priced = await priceCartLines(lines);
+  if (!priced.ok) {
+    return { ok: false, message: priced.message };
   }
 
-  const lineItems = [];
-  let subtotal = 0;
-
-  for (const line of lines) {
-    const boxType = boxTypes.find((b) => b.id === line.boxTypeId);
-    if (!boxType || !boxType.isActive) {
-      return {
-        ok: false,
-        message: "Una de las cajas de tu carrito ya no está disponible.",
-      };
-    }
-
-    const boxSlots = slots.filter((s) => s.boxTypeId === boxType.id);
-    let price = Number(boxType.basePrice);
-    const selectionSnapshots: { slotName: string; ingredientName: string }[] = [];
-
-    for (const slot of boxSlots) {
-      const chosen = line.selections.filter((sel) => sel.slotId === slot.id);
-
-      if (slot.selectionType === "SINGLE_REQUIRED" && chosen.length !== 1) {
-        return {
-          ok: false,
-          message: `Falta elegir una opción de "${slot.name}" en ${boxType.name}.`,
-        };
-      }
-      if (slot.selectionType === "SINGLE_OPTIONAL" && chosen.length > 1) {
-        return {
-          ok: false,
-          message: `Solo puedes elegir una opción de "${slot.name}" en ${boxType.name}.`,
-        };
-      }
-
-      for (const sel of chosen) {
-        const option = slot.options.find((o) => o.ingredientId === sel.ingredientId);
-        if (!option || !option.ingredient.isActive) {
-          return {
-            ok: false,
-            message: `Una de las opciones elegidas para "${slot.name}" ya no está disponible.`,
-          };
-        }
-        price += Number(option.ingredient.extraPrice);
-        selectionSnapshots.push({
-          slotName: slot.name,
-          ingredientName: option.ingredient.name,
-        });
-      }
-    }
-
-    subtotal += price * line.quantity;
-    lineItems.push({
-      quantity: line.quantity,
-      price_data: {
-        currency: "eur",
-        unit_amount: Math.round(price * 100),
-        product_data: {
-          name: boxType.name,
-          description:
-            selectionSnapshots.map((s) => s.ingredientName).join(", ") || undefined,
-          // Stripe requires absolute URLs here — local paths like
-          // "/foo.jpg" (fine for next/image) are rejected outright.
-          images: boxType.imageUrl?.startsWith("http") ? [boxType.imageUrl] : undefined,
-          metadata: {
-            box_type_id: boxType.id,
-            selections: JSON.stringify(selectionSnapshots),
-          },
+  const lineItems = priced.lines.map((line) => ({
+    quantity: line.quantity,
+    price_data: {
+      currency: "eur",
+      unit_amount: Math.round(line.unitPrice * 100),
+      product_data: {
+        name: line.name,
+        description: line.selections.map((s) => `${s.label}: ${s.value}`).join(" · ") || undefined,
+        // Stripe exige URLs absolutas: las rutas locales ("/foo.jpg") las rechaza.
+        images: line.imageUrl?.startsWith("http") ? [line.imageUrl] : undefined,
+        metadata: {
+          kind: line.kind,
+          product_id: line.productId ?? "",
+          box_type_id: line.boxTypeId ?? "",
+          backorder: line.backorder ? "1" : "0",
+          selections: fitMetadata(line.selections),
         },
       },
-    });
-  }
+    },
+  }));
 
-  const shipping = getShippingCost(subtotal);
+  const shipping = getShippingCost(priced.subtotal);
 
   const headersList = await headers();
   const protocol =
@@ -238,4 +171,17 @@ export async function createCheckoutSession(formData: FormData) {
   }
 
   redirect(checkoutSession.url);
+}
+
+// Los valores de metadata de Stripe admiten como máximo 500 caracteres.
+// Si la lista de elecciones no cabe, se recortan los valores más largos
+// (el detalle completo sigue en la descripción del producto en Stripe).
+function fitMetadata(selections: { label: string; value: string }[]): string {
+  let list = selections;
+  let json = JSON.stringify(list);
+  while (json.length > 500 && list.length > 0) {
+    list = list.slice(0, -1);
+    json = JSON.stringify([...list, { label: "…", value: "lista recortada" }]);
+  }
+  return json;
 }

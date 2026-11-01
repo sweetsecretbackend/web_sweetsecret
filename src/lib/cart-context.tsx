@@ -8,42 +8,48 @@ import {
   type ReactNode,
 } from "react";
 
-import type { BoxSelection } from "@/lib/types";
+import type { CartLinePayload, SelectionLabel } from "@/lib/types";
 
-// `id` identifies one specific box *configuration* (box type + the exact
-// options chosen in each slot), not just the box type — so the same box
-// type with two different sets of choices is two separate cart lines, while
-// re-adding the identical configuration bumps the existing line's quantity.
+// Una línea de la cesta: un producto (con su variante), una caja
+// prediseñada configurada o un regalo personalizado. `id` identifica la
+// configuración exacta (ver lineId): repetir la misma configuración suma
+// cantidad; cambiar cualquier elección crea otra línea.
+// `unitPrice` y `selections` son solo para mostrar: el servidor recalcula
+// todo desde `payload` contra la base de datos al pagar.
 export interface CartItem {
   id: string;
-  boxTypeId: string;
-  boxTypeSlug: string;
+  kind: CartLinePayload["kind"];
   name: string;
   imageUrl: string | null;
   unitPrice: number;
   quantity: number;
-  selections: BoxSelection[];
+  selections: SelectionLabel[];
+  payload: CartLinePayload;
 }
 
-const STORAGE_KEY = "sweetsecret-cart";
+export function lineId(payload: CartLinePayload): string {
+  return JSON.stringify(payload);
+}
+
+const STORAGE_KEY = "sweetsecret-cart-v2";
 type Listener = () => void;
 
 const listeners = new Set<Listener>();
 
-// Guards against carts saved by an older version of this app (e.g. the
-// pre-box-catalog shape, which had no `selections` array) still sitting in
-// a returning visitor's localStorage — those lines no longer correspond to
-// anything purchasable, so they're dropped instead of crashing the app.
+// Descarta líneas con un formato antiguo que pudieran quedar en el
+// localStorage de un visitante, en vez de romper la app.
 function isValidCartItem(item: unknown): item is CartItem {
   if (!item || typeof item !== "object") return false;
   const i = item as Partial<CartItem>;
   return (
     typeof i.id === "string" &&
-    typeof i.boxTypeId === "string" &&
     typeof i.name === "string" &&
     typeof i.unitPrice === "number" &&
     typeof i.quantity === "number" &&
-    Array.isArray(i.selections)
+    Array.isArray(i.selections) &&
+    !!i.payload &&
+    typeof i.payload === "object" &&
+    ["product", "box", "custom"].includes((i.payload as CartLinePayload).kind)
   );
 }
 

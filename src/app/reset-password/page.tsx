@@ -11,9 +11,9 @@ export default async function ResetPasswordPage({
 
   if (!token) {
     return (
-      <div>
+      <div className="pieza pieza-estano p-6">
         <h1>Enlace inválido</h1>
-        <p>
+        <p className="pieza pieza-estano p-6">
           Este enlace no es válido o ha caducado.{" "}
           <Link href="/forgot-password">Pide uno nuevo</Link>.
         </p>
@@ -22,7 +22,7 @@ export default async function ResetPasswordPage({
   }
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       <h1>Elige una contraseña nueva</h1>
       {error && <p role="alert">{error}</p>}
       <form action={resetPassword}>

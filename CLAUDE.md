@@ -75,7 +75,7 @@ Se reutiliza, adaptando lo necesario al nuevo modelo de datos:
 - **Auth (Better Auth)**: `src/lib/auth.ts`, `src/app/api/auth/[...all]/route.ts`. Email y contraseña, plugin `nextCookies()` (imprescindible para que `auth.api.*` en Server Actions persista la cookie) y campo `isAdmin` con `input: false`. Flujos de login, registro, recuperar y restablecer contraseña (`*/actions.ts`). La **verificación de email está desactivada temporalmente** (`requireEmailVerification: false`, `sendOnSignUp: false`) porque Resend aún usa el remitente sandbox, que solo entrega al dueño de la cuenta. Hay que reactivarla cuando haya dominio verificado y `RESEND_FROM_EMAIL`.
 - **Email (Resend)**: `src/lib/email.ts`.
 - **Imágenes (Cloudflare R2)**: `src/lib/r2.ts` (`uploadProductImage`, se generalizará para cualquier imagen).
-- **Carrito**: store en `src/lib/cart-context.tsx` (`useSyncExternalStore` + localStorage, descarta líneas con formato antiguo). Hay que extenderlo a tres tipos de línea: producto, caja prediseñada configurada y regalo personalizado.
+- **Carrito**: store en `src/lib/cart-context.tsx` (`useSyncExternalStore` + localStorage, descarta líneas con formato antiguo). Admite tres tipos de línea: producto, caja prediseñada configurada y regalo personalizado.
 - **Envío**: `src/lib/shipping.ts`. 4,90 € fijo, gratis a partir de 49 €.
 - **Provincias**: `src/lib/spain-provinces.ts`. País fijo: España.
 - **Dirección guardada**: modelo `ShippingAddress`, una por usuario, se autorrellena en checkout.
@@ -83,13 +83,17 @@ Se reutiliza, adaptando lo necesario al nuevo modelo de datos:
 - **Webhook**: `src/app/api/webhooks/stripe/route.ts`. Crea `Order`/`OrderItem` **solo al confirmarse el pago** (`checkout.session.completed`). Es idempotente vía `Order.stripeCheckoutSessionId` y guarda la marca y los últimos 4 dígitos de la tarjeta.
 - **Página de retorno**: `/cart/success`. Consulta la sesión a Stripe y vacía el carrito si `payment_status === 'paid'`.
 
-### Modelo de datos actual vs. objetivo
-El esquema actual (`prisma/schema.prisma`) solo modela cajas (`BoxType`, `BoxSlot`, `Ingredient`, `BoxSlotOption`, `BoxTypeInclude`). `OrderItem` también está atado a `BoxType`. Hay que:
-- Añadir `Product` (con categoría de las 3, tag, precio, stock, `isOffer`, `isActive`, imagen y variantes).
-- Ajustar las cajas: stock propio, flag de encargo, componentes definidos por caja (fijos o con opciones) y personalización (solo placeholder).
-- Añadir presentaciones de regalo para la caja personalizada.
-- Añadir imágenes del sitio (`SiteImage` o similar: clave de la posición, URL y parámetros de aspecto y encuadre), incluido el logo.
-- Generalizar `OrderItem` para producto, caja y regalo personalizado (con snapshots de nombre, precio y selecciones).
+### Modelo de datos (`prisma/schema.prisma`)
+- `Product` (+ `ProductVariant`): categoría (enum `VELAS_AROMAS`/`JOYAS`/`DELICIAS`; nombres visibles y slugs en `src/lib/catalog.ts`), tag, precio, stock, `isOffer`, `isActive`, imagen. Las variantes comparten el stock del producto.
+- `BoxType` (+ `BoxComponent` + `BoxComponentOption`):
+  - `price` es opcional: sin precio se muestra "Precio próximamente" y no se puede comprar.
+  - Stock propio y `allowBackorder` (compra por encargo).
+  - `personalizationEnabled` (solo visual por ahora).
+  - Un componente sin opciones es fijo; con opciones, el cliente elige una.
+- `GiftPresentation`: presentaciones de regalo con precio, para "Crea tu regalo".
+- `SiteImage`: imagen por posición (`key`, lista en `SITE_IMAGE_SLOTS` de `src/lib/catalog.ts`) con punto focal y zoom. Se lee con `getSiteImages()` (`src/lib/site-images.ts`) y se pinta con `<SiteImg>`. El logo es la posición `logo`; sin ella se muestra el nombre en tipografía.
+- `OrderItem`: `kind` (`PRODUCT`/`BOX`/`CUSTOM_GIFT`), snapshots (`name`, `imageUrl`, `selections` como `[{label, value}]`) y `backorder`.
+- **Precio y validación**: `priceCartLines` (`src/lib/pricing.ts`) recalcula cada línea de la cesta contra la base de datos: variantes, opciones de componentes, stock agregado y encargo. La cesta (`src/lib/cart-context.tsx`) guarda en cada línea un `payload` con lo que el cliente quiere, nunca el precio que vale.
 
 ## Plan por fases
 
@@ -97,9 +101,19 @@ No se hace todo de golpe. Orden previsto:
 
 0. ✅ **Preparación**: actualizar este archivo, instalar las herramientas de diseño y capturas, y borrar el diseño antiguo conservando la lógica. Hecho: se borraron `src/components/`, el configurador antiguo, `/contacto`, el mockup, los SVG de plantilla y las fuentes. Las rutas con lógica quedaron como **esqueletos HTML sin estilos pero funcionales**, marcados con `// Esqueleto sin diseño (Fase 0)` (incluido `src/app/cart/CheckoutForm.tsx`, que conserva el envío a `createCheckoutSession`), y se sustituyen al llegar a su fase.
 1. ✅ **Exploración de diseño**: elegido el mundo **"Alicatado"** (azulejo de Talavera): la tienda es una pared de piezas separadas por juntas, cada pieza es un producto o una sección, las cajas son paneles terminados y "Crea tu regalo" esmalta piezas de bizcocho. El contexto de producto está en `PRODUCT.md`, el contrato de dirección (paleta, tipografía, primer pantallazo, interacción firma) en `.impeccable/surfaces/src-app-page-tsx.md`, y el boceto elegido en `.impeccable/mocks/decision/assigned.html`. Leerlos antes de tocar cualquier UI pública.
-2. **Sistema visual base**: tokens (color, tipografía, espaciado), layout (header, footer, menú móvil, drawer del carrito), portada y estados vacíos.
-3. **Modelo de datos**: cambios de esquema descritos arriba (`npx prisma db push`).
-4. **Productos**: catálogo por categoría y ficha de producto.
+2. 🟡 **Sistema visual base**: tokens (color, tipografía, espaciado), layout (header, footer, menú móvil, drawer del carrito), portada y estados vacíos. Hecho:
+   - Tokens y clases de pieza (`.muro`, `.pieza`, `.pieza-{estano,miel,naranja,cobre,bizcocho}`, `.motivo`) en `src/app/globals.css`.
+   - Fuentes vía `next/font` (Young Serif + Hanken Grotesk) e iconos de `lucide-react`.
+   - Componentes en `src/components/site/`: cenefa (header), menú móvil, botón y drawer de la cesta, zócalo (footer) y wordmark (logotipo tipográfico hasta que la admin suba uno).
+   - Portada en `src/app/page.tsx`.
+   - Las páginas aún en esqueleto llevan un fondo `pieza-estano` provisional para ser legibles.
+   
+   Pendiente: verla con contenido real (cajas y fotos) y la revisión final de impeccable + `DESIGN.md`.
+3. ✅ **Modelo de datos**: esquema descrito arriba, aplicado con `npx prisma db push`. Checkout (`createCheckoutSession`) y webhook ya adaptados a los tres tipos de línea.
+4. ✅ **Productos**: `/productos` y `/productos/[categoria]` (`src/components/site/CatalogPage.tsx`), y la ficha `/productos/[categoria]/[id]`, con selector de variante, cantidad limitada al stock (contando lo que ya está en la cesta) y "Añadir a la cesta", que abre el drawer.
+   - Estados pintados en la pieza: "Oferta" como esquina naranja; agotado como pieza en bizcocho con la foto apagada (no se puede añadir).
+   - Producto sin foto: clase `.mosaico`.
+   - Flujo verificado en móvil con `.impeccable/flow-product.mjs`.
 5. **Cajas prediseñadas**: listado, ficha y configurador de opciones.
 6. **Crea tu regalo**: constructor por pasos.
 7. **Carrito y checkout**: rediseño y adaptación de Stripe y el webhook a los nuevos tipos de línea.
@@ -134,7 +148,8 @@ No hay RLS: toda la autorización vive en código. Cada acción o página que to
 
 1. Crear una Postgres, poner el connection string en `DATABASE_URL` y ejecutar `npx prisma db push`. No usar `migrate dev`: las bases gestionadas no suelen permitir la "shadow database".
 2. Copiar `.env.local.example` a `.env.local` y completar: `BETTER_AUTH_SECRET` (`openssl rand -hex 32`), `BETTER_AUTH_URL`, Resend, R2 y Stripe (`SECRET_KEY_STRIPE`/`PUBLIC_KEY_STRIPE` en modo test; `STRIPE_WEBHOOK_SECRET` desde `stripe listen --forward-to localhost:3000/api/webhooks/stripe` en local, o desde el endpoint del dashboard en producción).
-3. Marcar el primer admin a mano: `update "user" set "isAdmin" = true where email = '<email>';`.
+3. Datos: `npm run seed` crea las 3 cajas reales (sin precio y por encargo, idempotente). `npm run seed:demo` añade datos de demostración para diseñar: productos, variantes, presentaciones, precios provisionales y fotos de `public/`. `npm run seed:demo -- --remove` los borra (usan ids fijos `00000000-0000-4000-8000-…`).
+4. Marcar el primer admin a mano: `update "user" set "isAdmin" = true where email = '<email>';`.
 
 ## Contexto de negocio
 

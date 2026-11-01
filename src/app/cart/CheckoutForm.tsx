@@ -25,7 +25,7 @@ export function CheckoutForm({
 
   if (items.length === 0) {
     return (
-      <p>
+      <p className="pieza pieza-estano p-6">
         Tu carrito está vacío. <Link href="/">Volver al inicio</Link>
       </p>
     );
@@ -39,15 +39,7 @@ export function CheckoutForm({
     formData.set(
       "lines",
       JSON.stringify(
-        items.map((i) => ({
-          id: i.id,
-          boxTypeId: i.boxTypeId,
-          quantity: i.quantity,
-          selections: i.selections.map((s) => ({
-            slotId: s.slotId,
-            ingredientId: s.ingredientId,
-          })),
-        })),
+        items.map((i) => ({ payload: i.payload, quantity: i.quantity })),
       ),
     );
 
@@ -59,12 +51,12 @@ export function CheckoutForm({
   };
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       <h1>Carrito</h1>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
-            {item.name} ({item.selections.map((s) => s.ingredientName).join(", ")}) —{" "}
+            {item.name} ({item.selections.map((s) => s.value).join(", ")}) —{" "}
             {item.unitPrice.toFixed(2)} € ×{" "}
             <input
               type="number"
@@ -78,13 +70,13 @@ export function CheckoutForm({
           </li>
         ))}
       </ul>
-      <p>
+      <p className="pieza pieza-estano p-6">
         Subtotal: {total.toFixed(2)} € · Envío: {shipping.toFixed(2)} € · Total:{" "}
         {(total + shipping).toFixed(2)} €
       </p>
 
       {!isLoggedIn ? (
-        <p>
+        <p className="pieza pieza-estano p-6">
           <Link href="/login">Inicia sesión</Link> para finalizar la compra.
         </p>
       ) : (

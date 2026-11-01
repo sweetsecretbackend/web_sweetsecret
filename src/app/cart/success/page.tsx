@@ -17,12 +17,12 @@ export default async function CheckoutSuccessPage({
   const isPaid = session?.payment_status === "paid";
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       {isPaid ? (
         <>
           <ClearCartOnSuccess />
           <h1>¡Gracias por tu compra!</h1>
-          <p>
+          <p className="pieza pieza-estano p-6">
             Tu pago de {((session.amount_total ?? 0) / 100).toFixed(2)} € se procesó
             correctamente. Te contactaremos para coordinar la entrega.
           </p>

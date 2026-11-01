@@ -10,7 +10,7 @@ export default async function LoginPage({
   const { error, message } = await searchParams;
 
   return (
-    <div>
+    <div className="pieza pieza-estano p-6">
       <h1>Iniciar sesión</h1>
       {message && <p>{message}</p>}
       {error && <p role="alert">{error}</p>}
@@ -19,7 +19,7 @@ export default async function LoginPage({
         <input name="password" type="password" placeholder="Contraseña" required />
         <button type="submit">Entrar</button>
       </form>
-      <p>
+      <p className="pieza pieza-estano p-6">
         <Link href="/forgot-password">¿Olvidaste tu contraseña?</Link> ·{" "}
         <Link href="/signup">Crear cuenta</Link>
       </p>
