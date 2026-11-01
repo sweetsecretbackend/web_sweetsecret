@@ -42,3 +42,12 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# agent skills (se restauran desde skills-lock.json) y ajustes locales de Claude Code
+/.agents/
+/.claude/skills/
+/.claude/settings.local.json
+/.claude/scheduled_tasks.lock
+
+# capturas de diseño
+/screenshots/

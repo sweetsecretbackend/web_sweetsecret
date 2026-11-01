@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { CartCheckout } from "./CartCheckout";
+import { CheckoutForm } from "./CheckoutForm";
 import type { ShippingAddress } from "@/lib/types";
 
+// Esqueleto sin diseño (Fase 0). El checkout real se rediseña en la Fase 7.
 export default async function CartPage() {
   const session = await auth.api.getSession({ headers: await headers() });
 
@@ -27,9 +28,5 @@ export default async function CartPage() {
     }
   }
 
-  return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <CartCheckout isLoggedIn={!!session} savedAddress={savedAddress} />
-    </div>
-  );
+  return <CheckoutForm isLoggedIn={!!session} savedAddress={savedAddress} />;
 }

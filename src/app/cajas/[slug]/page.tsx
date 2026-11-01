@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { serializeBoxType, serializeIngredient } from "@/lib/serialize";
-import { BoxConfigurator } from "./BoxConfigurator";
 import type { BoxTypeDetail } from "@/lib/types";
 
+// Esqueleto sin diseño (Fase 0). El configurador real llega en la Fase 5,
+// junto con el nuevo modelo de componentes de caja (Fase 3).
 export default async function BoxDetailPage({
   params,
 }: {
@@ -45,8 +46,24 @@ export default async function BoxDetailPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:py-14">
-      <BoxConfigurator box={detail} />
+    <div>
+      <h1>{detail.name}</h1>
+      <p>{detail.description}</p>
+      <p>{detail.basePrice.toFixed(2)} €</p>
+      <h2>Incluye</h2>
+      <ul>
+        {detail.includes.map((i) => (
+          <li key={i.id}>{i.name}</li>
+        ))}
+      </ul>
+      <h2>Opciones</h2>
+      <ul>
+        {detail.slots.map((slot) => (
+          <li key={slot.id}>
+            {slot.name}: {slot.options.map((o) => o.name).join(", ")}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

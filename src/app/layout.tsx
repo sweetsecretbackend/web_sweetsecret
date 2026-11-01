@@ -1,44 +1,42 @@
 import type { Metadata } from "next";
-import { Montserrat, Cormorant_Garamond } from "next/font/google";
+import Link from "next/link";
 import { headers } from "next/headers";
 import "./globals.css";
 import { auth } from "@/lib/auth";
 import { CartProvider } from "@/lib/cart-context";
-import { Nav } from "@/components/Nav";
-import { CartDrawer } from "@/components/CartDrawer";
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
+import { logout } from "@/app/login/actions";
 
 export const metadata: Metadata = {
   title: "Sweet Secret Atelier",
-  description: "Cajas de regalo personalizadas",
+  description: "Productos de bienestar y cajas de regalo",
 };
 
+// Esqueleto sin diseño (Fase 0). El header/footer reales llegan en la Fase 2.
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const session = await auth.api.getSession({ headers: await headers() });
-  const isLoggedIn = !!session;
-  const isAdmin = !!session?.user.isAdmin;
 
   return (
-    <html
-      lang="es"
-      className={`${montserrat.variable} ${cormorant.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="es">
+      <body>
         <CartProvider>
-          <Nav isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
-          {children}
-          <CartDrawer />
+          <nav>
+            <Link href="/">Inicio</Link> · <Link href="/cart">Carrito</Link> ·{" "}
+            {session ? (
+              <>
+                {session.user.isAdmin && (
+                  <>
+                    <Link href="/admin">Admin</Link> ·{" "}
+                  </>
+                )}
+                <form action={logout} style={{ display: "inline" }}>
+                  <button type="submit">Cerrar sesión</button>
+                </form>
+              </>
+            ) : (
+              <Link href="/login">Iniciar sesión</Link>
+            )}
+          </nav>
+          <main>{children}</main>
         </CartProvider>
       </body>
     </html>

@@ -1,22 +1,21 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// Guarda de acceso: solo usuarios con isAdmin. La UI del panel se rehace en la Fase 9.
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) redirect("/login");
   if (!session.user.isAdmin) redirect("/");
 
   return (
-    <div className="flex flex-1 bg-[#fdfaf6]">
-      <AdminSidebar />
-      <main className="flex-1 overflow-x-hidden px-8 py-8">{children}</main>
+    <div>
+      <nav>
+        Admin: <Link href="/admin">Catálogo</Link> · <Link href="/admin/pedidos">Pedidos</Link>
+      </nav>
+      {children}
     </div>
   );
 }
