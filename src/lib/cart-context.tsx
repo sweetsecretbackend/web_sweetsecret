@@ -25,6 +25,19 @@ export interface CartItem {
   quantity: number;
   selections: SelectionLabel[];
   payload: CartLinePayload;
+  // Su ficha (solo productos con varias opciones y cajas con algo a elegir):
+  // desde la cesta se puede volver a ella para preparar otro con otra
+  // elección. Las líneas antiguas no lo llevan y no muestran el enlace.
+  href?: string;
+}
+
+// Desde la cesta, «Otro/Otra con otra elección» estando ya en esa ficha: la
+// ficha se vacía para elegir de nuevo, sin navegar. `detail` es el id del
+// producto o de la caja.
+export const ANOTHER_LINE_EVENT = "ss:otra-linea";
+
+export function lineTargetId(payload: CartLinePayload): string | null {
+  return payload.kind === "product" ? payload.productId : payload.kind === "box" ? payload.boxTypeId : null;
 }
 
 export function lineId(payload: CartLinePayload): string {

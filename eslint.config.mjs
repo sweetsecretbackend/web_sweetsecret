@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Skills de agentes (código de terceros, no de la app):
     ".agents/**",
     ".claude/**",
+    ".impeccable/**",
   ]),
 ]);
 

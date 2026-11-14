@@ -83,20 +83,36 @@ model Verification {
 // Las tres categorías de producto individual. Son estructura del negocio
 // (definen las secciones de /productos); su nombre visible está en
 // src/lib/catalog.ts.
-enum ProductCategory {
-  VELAS_AROMAS
-  JOYAS
-  DELICIAS
-}
 
 // Producto individual. Misma estructura para cualquier categoría.
 // Sin stock no se puede comprar (los productos no admiten encargo).
+// Categorías de producto (las crea la admin): nombre, color (el de sus
+// tarjetas y su ficha en la tienda) y la frase de su tanda en /productos.
+model Category {
+  id        String   @id @default(uuid())
+  // Para las direcciones (/productos?categoria=…); se fija al crearla.
+  slug      String   @unique
+  name      String
+  // Color en hexadecimal (#dcc19e).
+  color     String
+  // Frase sobre su carrusel en la tienda («Para llenar la casa de calma,»).
+  intro     String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  products Product[]
+
+  @@map("categories")
+}
+
 model Product {
   id          String          @id @default(uuid())
   name        String
   description String?
   tag         String?
-  category    ProductCategory
+  categoryId  String          @map("category_id")
+  // No se puede borrar una categoría con productos (hay que moverlos antes).
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   price       Decimal         @db.Decimal(10, 2)
   stock       Int             @default(0)
   isOffer     Boolean         @default(false) @map("is_offer")
@@ -109,7 +125,7 @@ model Product {
   variants   ProductVariant[]
   orderItems OrderItem[]
 
-  @@index([category, isActive])
+  @@index([categoryId, isActive])
   @@map("products")
 }
 
@@ -135,8 +151,14 @@ model BoxType {
   name                   String
   tagline                String?
   description            String?
+  // Etiqueta corta de la ocasión ("Autocuidado", "Parejas"...).
+  occasion               String?
   price                  Decimal? @db.Decimal(10, 2)
   stock                  Int      @default(0)
+  // Oferta = solo una etiqueta visual (sin precio tachado), como en productos.
+  isOffer                Boolean  @default(false) @map("is_offer")
+  // Color de la caja en /regalos: clave de BOX_TINTS (src/lib/catalog.ts).
+  tint                   String   @default("arena")
   allowBackorder         Boolean  @default(true) @map("allow_backorder")
   // Muestra el apartado de personalización (foto, carta, QR musical).
   // Por ahora es solo visual: no recoge datos ni cobra.
@@ -209,6 +231,18 @@ model SiteImage {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("site_images")
+}
+
+// Textos del sitio editables por la admin desde la propia web (modo edición).
+// Una fila por texto (`key`, lista en SITE_TEXTS de src/lib/site-texts.ts);
+// si no hay fila se muestra el texto por defecto del código. Admite un
+// marcado mínimo: *cursiva* y saltos de línea.
+model SiteText {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_texts")
 }
 
 model Order {

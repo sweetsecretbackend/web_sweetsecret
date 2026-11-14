@@ -1,0 +1,41 @@
+{
+  "title": "Portada: pre-inicio con scroll + elección Productos / Regalos",
+  "question": "Tres maneras de contar la entrada y la elección. Ábrelos con «expand» para probar el scroll y el hover de verdad (las imágenes son solo una tira de fotogramas). ¿Cuál quieres?",
+  "options": [
+    {
+      "id": "puertas",
+      "label": "A · Puertas",
+      "thesis": "La secuencia avanza con el scroll y al final dos puertas se cierran sobre ella: Productos a la izquierda, Regalos a la derecha.",
+      "palette": ["#2e2a22", "#fbf7f0", "#e6d4b9", "#66775a"],
+      "materials": ["foto a sangre", "dos hojas a pantalla completa"],
+      "viewport": "Al pasar el ratón, la puerta elegida se ensancha, la foto hace zoom, aparecen sus categorías y la otra se apaga. Al elegir, se abre a pantalla completa. En móvil las puertas se apilan arriba y abajo.",
+      "risk": "Es la más directa y clara; también la más vista en webs de moda.",
+      "html": ".impeccable/mocks/decision3/a-puertas.html",
+      "comp": ".impeccable/mocks/decision3/a-puertas.png"
+    },
+    {
+      "id": "diagonal",
+      "label": "B · Ventana y diagonal",
+      "thesis": "La secuencia empieza en una ventana pequeña sobre el kraft que crece hasta llenar la pantalla; la elección se parte en diagonal.",
+      "palette": ["#e6d4b9", "#2e2a22", "#fbf7f0", "#66775a"],
+      "materials": ["ventana que se abre", "corte diagonal"],
+      "viewport": "Al pasar el ratón, la costura diagonal se desplaza hacia el otro lado y le roba espacio. Al elegir, tu lado barre la pantalla entera. En móvil la diagonal es horizontal.",
+      "risk": "La diagonal recorta las fotos: necesita imágenes con el sujeto centrado.",
+      "html": ".impeccable/mocks/decision3/b-diagonal.html",
+      "comp": ".impeccable/mocks/decision3/b-diagonal.png"
+    },
+    {
+      "id": "escaparate",
+      "label": "C · Escaparate",
+      "thesis": "Una frase grande se ilumina palabra a palabra mientras la imagen enfoca; luego la escena se recoge en dos ventanas en arco de escaparate.",
+      "palette": ["#e6d4b9", "#fbf7f0", "#2e2a22", "#66775a"],
+      "materials": ["arcos de escaparate", "cambio de foco"],
+      "viewport": "Al pasar el ratón, el arco crece, la foto se mueve con el ratón y un círculo «Entrar» sigue al cursor. En móvil los dos arcos caben uno al lado del otro.",
+      "risk": "Las fotos se ven más pequeñas que en A y B; es la más delicada y la menos inmersiva.",
+      "html": ".impeccable/mocks/decision3/c-escaparate.html",
+      "comp": ".impeccable/mocks/decision3/c-escaparate.png"
+    }
+  ],
+  "reroll": true,
+  "steer": true
+}

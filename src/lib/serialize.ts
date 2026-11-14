@@ -2,25 +2,33 @@ import type {
   BoxType as PrismaBoxType,
   BoxComponent as PrismaBoxComponent,
   BoxComponentOption as PrismaBoxComponentOption,
+  Category as PrismaCategory,
   GiftPresentation as PrismaGiftPresentation,
   Product as PrismaProduct,
   ProductVariant as PrismaProductVariant,
 } from "@/generated/prisma/client";
-import { categoryFromDb } from "@/lib/catalog";
-import type { BoxType, BoxTypeDetail, GiftPresentation, Product } from "@/lib/types";
+import { boxTint } from "@/lib/catalog";
+import type { BoxType, BoxTypeDetail, Category, GiftPresentation, Product } from "@/lib/types";
 
 // Prisma devuelve los Decimal como instancias de Decimal.js, no como
 // números: hay que convertirlos antes de operar o pasarlos a componentes cliente.
 
+export function serializeCategory(c: PrismaCategory): Category {
+  return { id: c.id, slug: c.slug, name: c.name, color: c.color, intro: c.intro };
+}
+
+/** Las consultas de productos para la tienda incluyen esto. */
+export const PRODUCT_INCLUDE = { variants: true, category: true } as const;
+
 export function serializeProduct(
-  p: PrismaProduct & { variants?: PrismaProductVariant[] },
+  p: PrismaProduct & { variants?: PrismaProductVariant[]; category: PrismaCategory },
 ): Product {
   return {
     id: p.id,
     name: p.name,
     description: p.description,
     tag: p.tag,
-    category: categoryFromDb(p.category).slug,
+    category: { slug: p.category.slug, name: p.category.name, color: p.category.color },
     price: Number(p.price),
     stock: p.stock,
     isOffer: p.isOffer,
@@ -40,8 +48,11 @@ export function serializeBoxType(b: PrismaBoxType): BoxType {
     name: b.name,
     tagline: b.tagline,
     description: b.description,
+    occasion: b.occasion,
     price: b.price === null ? null : Number(b.price),
     stock: b.stock,
+    isOffer: b.isOffer,
+    tint: boxTint(b.tint),
     allowBackorder: b.allowBackorder,
     personalizationEnabled: b.personalizationEnabled,
     imageUrl: b.imageUrl,

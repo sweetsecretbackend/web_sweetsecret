@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo C — Escaparate</title>
+<link href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400;0,500;1,400&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--kraft:#e6d4b9;--papel:#fbf7f0;--tinta:#2e2a22;--tinta2:#665c4c;--salvia:#66775a;--ease:cubic-bezier(.16,1,.3,1)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--kraft)}
+  body{font-family:"Work Sans",system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  h1,h2{font-family:"Brygada 1918",serif;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+  .top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 32px;color:var(--papel);transition:color .4s}
+  .top.on-kraft{color:var(--tinta)}
+  .logo{font-family:"Brygada 1918",serif;font-size:26px;font-weight:500}
+  .cesta{font-size:15px;font-weight:500;display:flex;gap:8px;align-items:center}
+  .cesta b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--papel);color:var(--tinta);font-size:12px}
+  .stage{height:460vh}
+  .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--kraft)}
+  .film{position:absolute;inset:0;transform-origin:50% 55%}
+  canvas{width:100%;height:100%;display:block}
+  .film::after{content:"";position:absolute;inset:0;background:rgba(30,22,14,.38)}
+  .phrase{position:absolute;inset:0;z-index:2;display:grid;place-content:center;padding:24px;pointer-events:none}
+  .phrase h1{font-size:clamp(44px,7.4vw,124px);line-height:1;text-align:center;color:var(--papel);max-width:12ch}
+  .phrase .w{opacity:.18;display:inline-block}
+  .phrase em{font-style:italic}
+  /* Escaparate: dos ventanas en arco */
+  .shop{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,72px);align-items:end;padding:110px clamp(24px,8vw,160px) 56px}
+  .arch{position:relative;display:grid;gap:18px;justify-items:center;text-align:center;cursor:none}
+  .arch .win{position:relative;width:100%;height:min(62vh,640px);border-radius:999px 999px 10px 10px;overflow:hidden;box-shadow:0 30px 60px -36px rgba(60,40,10,.7);transition:height .9s var(--ease),border-radius .9s var(--ease)}
+  .arch img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transition:scale 1.1s var(--ease)}
+  .arch h2{font-size:clamp(40px,4.2vw,68px);line-height:1}
+  .arch p{font-size:16px;color:var(--tinta2);max-width:30ch}
+  .arch ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:0;translate:0 8px;transition:opacity .4s,translate .6s var(--ease)}
+  .arch li{font-size:13px;font-weight:500;background:var(--papel);border-radius:999px;padding:5px 12px}
+  @media (hover:hover){
+    .arch:hover .win{height:min(68vh,700px);border-radius:999px 999px 6px 6px}
+    .arch:hover img{scale:1.05}
+    .arch:hover ul{opacity:1;translate:0 0}
+    .shop:hover .arch:not(:hover){opacity:.75;transition:opacity .5s}
+  }
+  .cursor{position:fixed;z-index:25;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--salvia);color:var(--papel);display:grid;place-items:center;font-weight:600;font-size:14px;pointer-events:none;scale:0;transition:scale .35s var(--ease)}
+  .cursor.on{scale:1}
+  .toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--tinta);color:var(--papel);padding:10px 16px;border-radius:6px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;z-index:30}
+  .toast.on{opacity:1}
+  @media (max-width:760px){
+    .top{padding:16px 18px}.logo{font-size:22px}
+    .shop{gap:14px;padding:84px 16px 28px;align-items:center}
+    .arch{gap:10px;cursor:pointer}
+    .arch .win{height:52vh}
+    .arch h2{font-size:32px}.arch p{font-size:13.5px}
+    .arch ul{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="#">Sweet Secret</a><a class="cesta" href="#">Cesta <b>0</b></a></header>
+<main>
+  <section class="stage">
+    <div class="sticky">
+      <div class="film"><canvas aria-hidden="true"></canvas></div>
+      <div class="phrase"><h1><span class="w">Pequeños</span> <span class="w">detalles,</span> <span class="w"><em>grandes</em></span> <span class="w"><em>momentos.</em></span></h1></div>
+      <nav class="shop" aria-label="¿Qué buscas?">
+        <a class="arch" href="#productos">
+          <div class="win"><img src="img/joya-1.jpg" alt=""></div>
+          <h2>Productos</h2>
+          <p>Velas, joyas y delicias, de una en una.</p>
+          <ul><li>Velas y aromas</li><li>Joyas</li><li>Delicias</li></ul>
+        </a>
+        <a class="arch" href="#regalos">
+          <div class="win"><img src="img/caja1.jpg" alt=""></div>
+          <h2>Regalos</h2>
+          <p>Una caja pensada, o la tuya pieza a pieza.</p>
+          <ul><li>Cajas prediseñadas</li><li>Crea tu regalo</li></ul>
+        </a>
+      </nav>
+    </div>
+  </section>
+</main>
+<div class="cursor" aria-hidden="true">Entrar</div>
+<div class="toast" role="status"></div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="common.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+SS.loadImages(["img/caja_envuelta.jpg","img/caja1.jpg","img/caja2.jpeg"]).then((imgs) => {
+  const render = SS.sequence(document.querySelector("canvas"), imgs, { blurIn: 22 });
+  SS.smoothScroll();
+  const seq = { p: 0 };
+  const arches = document.querySelectorAll(".arch");
+  gsap.set(arches, { yPercent: 40, opacity: 0 });
+  gsap.set(".shop", { pointerEvents: "none" });
+
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: ".stage", start: "top top", end: "bottom bottom", scrub: 0.6,
+      onUpdate: (st) => document.querySelector(".top").classList.toggle("on-kraft", st.progress > 0.8),
+    },
+  });
+  tl.to(seq, { p: 1, duration: 0.7, onUpdate: () => render(seq.p) }, 0)
+    .to(".phrase .w", { opacity: 1, stagger: 0.07, duration: 0.08 }, 0.04)
+    .to(".phrase", { opacity: 0, y: -30, duration: 0.1 }, 0.5)
+    // La escena se recoge hacia el escaparate.
+    .to(".film", { scale: 0.62, borderRadius: "999px 999px 10px 10px", opacity: 0, duration: 0.18, ease: "power2.in" }, 0.72)
+    .to(arches, { yPercent: 0, opacity: 1, stagger: 0.04, duration: 0.16, ease: "power3.out" }, 0.8)
+    .set(".shop", { pointerEvents: "auto" }, 0.99);
+
+  // Cursor "Entrar" que sigue al ratón sobre las ventanas.
+  const cursor = document.querySelector(".cursor");
+  if (matchMedia("(hover:hover)").matches) {
+    const xTo = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
+    const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
+    window.addEventListener("pointermove", (e) => { xTo(e.clientX); yTo(e.clientY); });
+    arches.forEach((a) => {
+      a.addEventListener("pointerenter", () => cursor.classList.add("on"));
+      a.addEventListener("pointerleave", () => cursor.classList.remove("on"));
+      // Parallax suave de la foto dentro del arco.
+      const img = a.querySelector("img");
+      a.addEventListener("pointermove", (e) => {
+        const r = a.getBoundingClientRect();
+        gsap.to(img, { x: ((e.clientX - r.left) / r.width - 0.5) * -18, y: ((e.clientY - r.top) / r.height - 0.5) * -18, duration: 0.8, ease: "power3.out" });
+      });
+    });
+  }
+  const toast = document.querySelector(".toast");
+  arches.forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    gsap.to(a.querySelector(".win"), { scale: 1.04, duration: 0.5, ease: "power3.out", yoyo: true, repeat: 1 });
+    toast.textContent = "Aquí navegaría a " + a.getAttribute("href").slice(1);
+    toast.classList.add("on");
+    setTimeout(() => toast.classList.remove("on"), 1800);
+  }));
+});
+</script>
+</body>
+</html>

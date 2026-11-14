@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("console", (m) => console.log("console:", m.type(), m.text()));
+p.on("pageerror", (e) => console.log("pageerror:", e.message));
+await p.goto(pathToFileURL(path.resolve(process.argv[2])).href, { waitUntil: "networkidle" });
+await p.waitForTimeout(800);
+console.log(await p.evaluate(() => { const c = document.querySelector("canvas"); return { w: c.width, h: c.height, cw: c.clientWidth, lenis: !!window.Lenis, gsap: !!window.gsap }; }));
+await b.close();

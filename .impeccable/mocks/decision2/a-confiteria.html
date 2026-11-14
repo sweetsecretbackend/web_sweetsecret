@@ -1,0 +1,81 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>a-confiteria</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}a{color:inherit;text-decoration:none}img{display:block;width:100%;height:100%;object-fit:cover}
+body{-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:400;text-wrap:balance}
+.top{display:flex;align-items:center;gap:32px}
+.nav{display:flex;gap:28px;flex:1}
+.acts{display:flex;gap:20px;align-items:center}
+.burger{display:none;background:none;border:0;width:28px;height:20px;position:relative;color:inherit}
+.burger i{position:absolute;left:0;right:0;height:1.5px;background:currentColor}.burger i:first-child{top:5px}.burger i:last-child{bottom:5px}
+.intro{display:grid;grid-template-columns:1fr 1fr}
+.panel{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:420px}
+.ptxt{display:flex;flex-direction:column;justify-content:flex-end}
+.pimg{min-height:100%}
+.row{display:grid;grid-template-columns:repeat(3,1fr)}
+.ph{aspect-ratio:4/3;overflow:hidden}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.crea{display:flex;align-items:center;justify-content:space-between}
+@media (max-width:760px){
+ .nav,.entrar{display:none}.burger{display:block}.top{justify-content:space-between}
+ .intro,.row{grid-template-columns:1fr}
+ .panel{grid-template-columns:1fr;min-height:0}.pimg{order:-1;aspect-ratio:16/10}
+ .crea{flex-direction:column;align-items:flex-start;gap:18px}
+}
+
+:root{--papel:#f7ebe5;--blanco:#fffaf7;--rosa:#ecd2c9;--choco:#3b2520;--choco2:#76574e;--cinta:#a8463f}
+body{background:var(--papel);color:var(--choco);font-family:Figtree,sans-serif}
+.top{background:var(--blanco);padding:0 48px;height:76px;border-bottom:3px solid var(--cinta)}
+.logo{font-family:"Bodoni Moda",serif;font-style:italic;font-size:30px}
+.nav a,.acts a{font-size:15px;font-weight:500}.cesta b{font-weight:600;color:var(--cinta)}
+main{padding:32px 48px 48px;display:grid;gap:32px}
+.intro{gap:24px}
+.panel{background:var(--blanco);border:1px solid var(--rosa);border-radius:3px;position:relative}
+.p-reg .pimg{position:relative}
+.p-reg .pimg::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:calc(50% - 4px);width:8px;background:var(--cinta);opacity:.92}
+.ptxt{padding:36px}
+h1,h2{font-family:"Bodoni Moda",serif;font-size:44px;line-height:1.04;letter-spacing:-.01em}
+.lnk{margin-top:18px;font-weight:600;font-size:15px;color:var(--cinta)}
+.row{gap:24px}
+.card{background:var(--blanco);border:1px solid var(--rosa);border-radius:3px;overflow:hidden}
+.cat h3,.caja h3{font-family:"Bodoni Moda",serif;font-size:26px;padding:18px 20px 20px}
+.noimg{background:var(--rosa)}
+.caja h3{padding:0}.ctx{padding:18px 20px 22px}.ctx p{font-size:14px;color:var(--choco2);margin-top:6px;line-height:1.45}
+.precio{font-weight:600}.estado{font-size:13px;font-weight:600;color:var(--cinta)}
+.crea{background:var(--cinta);color:var(--blanco);padding:36px 40px;border-radius:3px}
+.crea h2{font-size:38px;font-family:"Bodoni Moda",serif}.crea p{margin-top:6px;opacity:.9}
+.btn{background:var(--blanco);color:var(--cinta);padding:15px 28px;border-radius:999px;font-weight:600}
+@media (max-width:760px){.top{padding:0 20px;height:64px}main{padding:16px;gap:16px}.intro,.row{gap:16px}.ptxt{padding:24px}h1,h2{font-size:36px}.crea{padding:28px 24px}}
+</style></head><body>
+<header class="top">
+  <a class="logo" href="#">Sweet Secret</a>
+  <nav class="nav"><a href="#">Productos</a><a href="#">Regalos</a><a href="#">Crea tu regalo</a></nav>
+  <div class="acts"><a href="#" class="entrar">Entrar</a><a href="#" class="cesta">Cesta <b>0</b></a><button class="burger" aria-label="Menú"><i></i><i></i></button></div>
+</header>
+<main>
+<section class="intro">
+  <a class="panel p-prod" href="#">
+    <div class="ptxt"><h1>Pequeños caprichos, de uno en uno.</h1><span class="lnk">Ver productos →</span></div>
+    <div class="pimg"><img src="img/joya-1.jpg" alt=""></div>
+  </a>
+  <a class="panel p-reg" href="#">
+    <div class="ptxt"><h2>Una caja pensada, o la tuya pieza a pieza.</h2><span class="lnk">Ver regalos →</span></div>
+    <div class="pimg"><img src="img/caja_envuelta.jpg" alt=""></div>
+  </a>
+</section>
+<section class="row cats">
+  <a class="card cat" href="#"><div class="ph noimg"></div><h3>Velas y aromas</h3></a>
+  <a class="card cat" href="#"><div class="ph"><img src="img/joya-2.jpg" alt=""></div><h3>Joyas</h3></a>
+  <a class="card cat" href="#"><div class="ph"><img src="img/dulce-1.jpg" alt=""></div><h3>Delicias</h3></a>
+</section>
+<section class="row cajas">
+  <a class="card caja" href="#"><div class="ph"><img src="img/caja_envuelta.jpg" alt=""></div><div class="ctx"><h3>Care &amp; Cozy</h3><p>Autocuidado y pequeños detalles, para ti o para una amiga.</p><div class="meta"><span class="precio">49,90 €</span><span class="estado">En stock</span></div></div></a>
+  <a class="card caja" href="#"><div class="ph"><img src="img/caja1.jpg" alt=""></div><div class="ctx"><h3>Mom &amp; Baby</h3><p>Para el embarazo, el nacimiento y las primeras visitas.</p><div class="meta"><span class="precio">54,90 €</span><span class="estado">Por encargo</span></div></div></a>
+  <a class="card caja" href="#"><div class="ph"><img src="img/caja2.jpeg" alt=""></div><div class="ctx"><h3>Love &amp; Chill</h3><p>Para parejas, aniversarios y San Valentín.</p><div class="meta"><span class="precio">59,90 €</span><span class="estado">Por encargo</span></div></div></a>
+</section>
+<section class="crea">
+  <div><h2>Crea tu regalo</h2><p>Elige productos, añade la presentación y lo preparamos.</p></div>
+  <a class="btn" href="#">Empezar</a>
+</section>
+</main>
+</body></html>

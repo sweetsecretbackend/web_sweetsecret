@@ -39,7 +39,7 @@ Atelier pequeño de regalos con intención: cajas curadas por temática vital (a
 
 ## Brand Commitments
 - Nombre: **Sweet Secret** (Instagram @sweetsecret.atelier). Idioma: español, tuteo.
-- Estética **cálida** (requisito explícito del desarrollador).
+- Estética **cálida y limpia, nada exagerada** (requisito explícito del desarrollador). Se descartó una primera dirección ("Alicatado", pared de azulejos de colores saturados) por demasiado recargada; se eligió "Papel kraft" en una ronda de propuestas sobrias.
 - Identidad visual **libre**: el logo actual (círculo rosa pálido, "Pequeños detalles · Grandes momentos") y el lema del packaging ("More than a gift") existen, pero **no son vinculantes**; la web puede proponer.
 - La dueña es farmacéutica, pero la web **no** comunica nada farmacéutico por ahora.
 

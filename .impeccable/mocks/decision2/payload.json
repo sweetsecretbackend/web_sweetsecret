@@ -1,0 +1,60 @@
+{
+  "title": "Elige el mundo visual de Sweet Secret (2ª ronda)",
+  "question": "Más limpio y cálido, con la misma estructura (Productos / Regalos / Crea tu regalo). Elige la que mejor te encaje, o pide otra tirada.",
+  "options": [
+    {
+      "id": "confiteria",
+      "kind": "grounded",
+      "label": "Papel de confitería",
+      "lineage": "Pastelerías y confiterías de barrio: cajas blancas, papel rosado y cinta",
+      "thesis": "Cada sección es una caja de pastelería blanca sobre papel rosado; la cinta marca lo que se regala.",
+      "palette": ["#f7ebe5", "#fffaf7", "#ecd2c9", "#3b2520", "#a8463f"],
+      "materials": ["cartón blanco", "papel rosado", "cinta de raso"],
+      "viewport": "Cabecera blanca rematada por una cinta fina; dos cajas blancas (Productos, Regalos) con foto, la de Regalos atravesada por la cinta.",
+      "risk": "La Bodoni en cursiva y el rosa pueden volverse cursis si se abusa; la cinta debe aparecer solo en lo que es regalo.",
+      "html": ".impeccable/mocks/decision2/a-confiteria.html",
+      "comp": ".impeccable/mocks/decision2/a-confiteria.png"
+    },
+    {
+      "id": "kraft",
+      "kind": "grounded",
+      "label": "Papel kraft",
+      "lineage": "Floristería de mercado: papel kraft, papel de seda, etiquetas colgantes con cordel",
+      "thesis": "La página es papel kraft y cada cosa a la venta, una hoja blanca encima; los precios cuelgan en etiquetas con cordel.",
+      "palette": ["#e6d4b9", "#fbf7f0", "#2e2a22", "#66775a", "#b9a582"],
+      "materials": ["papel kraft", "papel blanco", "etiquetas con cordel"],
+      "viewport": "Fondo kraft; dos hojas blancas con sombra suave (Productos, Regalos) con foto enmarcada; verde salvia para las acciones.",
+      "risk": "Puede leerse rústico o de mercado ecológico; las fotos con fondo blanco destacan mucho sobre el kraft.",
+      "html": ".impeccable/mocks/decision2/b-kraft.html",
+      "comp": ".impeccable/mocks/decision2/b-kraft.png"
+    },
+    {
+      "id": "tarjeta",
+      "kind": "grounded",
+      "label": "Tarjeta escrita a mano",
+      "lineage": "Papelería fina y tarjetas de regalo: cartulina, reglas finas, mucho aire",
+      "thesis": "Todo se presenta como una tarjeta de cartulina con márgenes amplios; la calma y el espacio en blanco son el lujo.",
+      "palette": ["#efe6d9", "#fbf8f3", "#3a2e26", "#8c6a3a", "#dccdb8"],
+      "materials": ["cartulina", "reglas finas", "tinta marrón"],
+      "viewport": "Columna centrada con márgenes amplios; dos tarjetas (Productos, Regalos) con foto enmarcada; enlaces subrayados en dorado viejo.",
+      "risk": "Es la más sobria: si las fotos son flojas, la página se queda plana.",
+      "html": ".impeccable/mocks/decision2/c-tarjeta.html",
+      "comp": ".impeccable/mocks/decision2/c-tarjeta.png"
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code"},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Estándar de tienda de cosmética",
+    "thesis": "La tienda de regalos y cosmética de gama alta, al nivel de Aesop o Rituals.",
+    "palette": ["#f2ede6", "#fbf9f6", "#1f1b17", "#6a6159"],
+    "materials": ["fotografía a sangre", "sans en mayúsculas"],
+    "viewport": "Dos fotos a sangre con titular blanco encima (Productos, Regalos); rejillas limpias debajo.",
+    "risk": "Muy correcto, pero se parece a cualquier tienda de cosmética y depende por completo de tener fotos muy buenas.",
+    "html": ".impeccable/mocks/decision2/canon.html",
+    "comp": ".impeccable/mocks/decision2/canon.png"
+  },
+  "steer": true
+}

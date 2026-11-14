@@ -1,131 +1,222 @@
 @import "tailwindcss";
 
 /* ──────────────────────────────────────────────────────────────
-   Mundo "Alicatado" — ver .impeccable/surfaces/src-app-page-tsx.md
-   La página es una pared: piezas (.pieza) separadas por la llaga.
+   Sistema visual "Atelier" — estructura editorial (referencia de
+   diseño: truekindskincare.com) con la paleta cálida de Sweet Secret.
+   Lienzo papel, paneles kraft, tinta oscura; titulares que mezclan
+   MAYÚSCULAS de palo seco con cursiva serif; acciones en píldora.
    ────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Esmaltes */
-  --color-llaga: #3b2722;      /* junta de manganeso: fondo y tinta oscura */
-  --color-miel: #e7a935;       /* esmalte amarillo */
-  --color-naranja: #cf6a2c;    /* esmalte naranja */
-  --color-cobre: #3f7a55;      /* verde cobre: SOLO lo activo/seleccionado */
-  --color-estano: #f4ead7;     /* blanco estannífero: piezas de contenido */
-  --color-bizcocho: #d9b48f;   /* barro sin esmaltar: vacío / pendiente */
-  --color-tinta: #2a1a16;      /* texto sobre esmalte claro */
-  --color-tinta-suave: #5c4038;/* texto secundario sobre estaño/miel */
+  --color-papel: #fbf7f0;        /* lienzo de la página */
+  --color-crema: #f3ebdf;        /* paneles suaves (equivale al gris claro de la referencia) */
+  --color-kraft: #e6d4b9;        /* paneles cálidos, fondos de foto */
+  --color-kraft-oscuro: #d8c3a3;
+  --color-papel-seda: #efe5d6;   /* hueco de foto vacío */
+  --color-tinta: #2e2a22;        /* texto, bloques oscuros */
+  --color-tinta-suave: #6b6151;  /* texto secundario */
+  /* Sin verde por ahora (decisión del dueño): "salvia" queda como acento
+     cálido para lo que aún lo use; lo nuevo usa tinta o avellana. */
+  --color-salvia: #8a7556;
+  --color-salvia-oscuro: #74613f;
+  --color-cordel: #b9a582;       /* líneas finas, bordes */
+  --color-avellana: #9b8667;     /* botón principal (cálido, como el dorado de la referencia) */
+  --color-avellana-oscuro: #86724f;
 
-  --font-display: var(--font-young-serif), Georgia, serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  /* Color de cada categoría: el sombreado de sus tarjetas y sus flechas */
+  --color-velas: #dcc19e;     /* arena */
+  --color-joyas: #c9c4da;     /* lavanda gris */
+  --color-delicias: #e6bcb6;  /* rosa */
+  --color-cajas: #e6d4b9;
 
-  --spacing-llaga: 6px;
-  --radius-pieza: 4px;
+  --font-display: var(--font-brygada), Georgia, serif;
+  --font-sans: var(--font-work-sans), system-ui, sans-serif;
+
+  --radius-tarjeta: 14px;
+  --radius-foto: 6px;
+  /* compatibilidad con páginas aún sin rediseñar */
+  --radius-hoja: 10px;
+
+  --shadow-hoja: 0 1px 0 rgb(60 40 10 / 0.04), 0 12px 30px -18px rgb(60 40 10 / 0.35);
+  --shadow-hoja-alta: 0 1px 0 rgb(60 40 10 / 0.04), 0 18px 36px -18px rgb(60 40 10 / 0.45);
 
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-suave: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
+  /* Margen lateral de la página (lo usan .contenedor y lo que se alinea con él). */
+  :root { --margen: 16px; }
+  @media (min-width: 768px) { :root { --margen: max(40px, 4.65vw); } }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scrollbar-color: var(--color-bizcocho) var(--color-llaga);
+    scrollbar-color: var(--color-cordel) var(--color-papel);
+    /* Reserva siempre el hueco de la barra: al bloquear el scroll (cesta,
+       menú, carga) la página no se ensancha ni da un salto lateral. */
+    scrollbar-gutter: stable;
   }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
   body {
-    background: var(--color-llaga);
+    background: var(--color-papel);
     color: var(--color-tinta);
     font-family: var(--font-sans);
   }
   h1, h2, h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
     text-wrap: balance;
-    letter-spacing: -0.01em;
   }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-miel); color: var(--color-tinta); }
+  ::selection { background: var(--color-tinta); color: var(--color-papel); }
   :focus-visible {
-    outline: 2px solid var(--color-cobre);
+    outline: 2px solid var(--color-tinta);
     outline-offset: 3px;
-    border-radius: var(--radius-pieza);
+    border-radius: var(--radius-foto);
   }
-  input, textarea, select { caret-color: var(--color-naranja); }
+  input, textarea, select { caret-color: var(--color-tinta); }
 }
 
 @layer components {
-  /* Pared: rejilla con llaga entre piezas */
-  .muro {
-    display: grid;
-    gap: var(--spacing-llaga);
-  }
+  /* ── Tipografía editorial ─────────────────────────────────── */
 
-  /* Pieza de azulejo: esquinas apenas redondeadas y un vidriado sutil */
-  .pieza {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-pieza);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      inset 0 -12px 28px rgb(0 0 0 / 0.07);
+  /* Titular en mayúsculas de palo seco (Work Sans) */
+  .titular {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
   }
-  .pieza-estano { background: var(--color-estano); color: var(--color-tinta); }
-  .pieza-miel { background: var(--color-miel); color: var(--color-tinta); }
-  .pieza-naranja { background: var(--color-naranja); color: var(--color-estano); }
-  .pieza-cobre { background: var(--color-cobre); color: var(--color-estano); }
-
-  /* Bizcocho: lo que aún no está esmaltado (vacío, pendiente, sin foto) */
-  .pieza-bizcocho {
-    background: var(--color-bizcocho);
-    color: var(--color-llaga);
-    box-shadow: inset 0 0 0 2px rgb(59 39 34 / 0.28);
-    outline: 1px dashed rgb(59 39 34 / 0.35);
-    outline-offset: -7px;
+  /* La palabra en cursiva serif que acompaña al titular */
+  .cursiva {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.02em;
   }
-
-  /* Motivo de cenefa: geometría de cuarto de círculo en las esquinas
-     y botón central, como las piezas de borde de Talavera. */
-  .motivo {
-    background:
-      radial-gradient(circle at 50% 50%, var(--color-naranja) 0 22%, transparent 23%),
-      radial-gradient(circle at 0 0, var(--color-cobre) 0 30%, transparent 31%),
-      radial-gradient(circle at 100% 100%, var(--color-cobre) 0 30%, transparent 31%),
-      radial-gradient(circle at 100% 0, var(--color-estano) 0 14%, transparent 15%),
-      radial-gradient(circle at 0 100%, var(--color-estano) 0 14%, transparent 15%),
-      var(--color-miel);
+  /* Rótulo pequeño en mayúsculas: navegación, pies de foto, metadatos */
+  .rotulo {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-
-  /* Mosaico: el motivo repetido en piezas pequeñas. Ocupa el lugar de una
-     foto que la admin aún no ha subido. */
-  .mosaico {
-    background:
-      radial-gradient(circle at 50% 50%, var(--color-naranja) 0 18%, transparent 19%),
-      radial-gradient(circle at 0 0, var(--color-cobre) 0 26%, transparent 27%),
-      radial-gradient(circle at 100% 100%, var(--color-cobre) 0 26%, transparent 27%),
-      var(--color-miel);
-    background-size: 56px 56px;
-    box-shadow: inset 0 0 0 9999px rgb(244 234 215 / 0.55);
+  /* Píldora fina con borde: gama del producto, "Oferta", sección */
+  .pastilla {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding-inline: 10px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
+  .pastilla-llena { background: var(--color-papel); border-color: var(--color-papel); color: var(--color-tinta); }
 
-  /* Pieza clicable: respuesta táctil al pulsar */
-  .pieza-enlace {
-    transition-property: translate, box-shadow, filter;
-    transition-duration: 220ms;
+  /* ── Acciones ─────────────────────────────────────────────── */
+
+  /* Píldora con texto subrayado y círculo con flecha al final */
+  .pildora {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 6px 6px 6px 28px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition-property: background-color, color, scale;
+    transition-duration: 200ms;
     transition-timing-function: var(--ease-salida);
   }
-  @media (hover: hover) {
-    .pieza-enlace:hover {
-      translate: 0 -2px;
-      filter: brightness(1.03);
-      box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.3),
-        0 8px 18px -8px rgb(0 0 0 / 0.55);
-    }
+  .pildora > .pildora-texto { flex: 1; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+  .pildora:active:not(:disabled) { scale: 0.98; }
+  .pildora:disabled { cursor: not-allowed; opacity: 0.55; }
+  .pildora-papel { background: var(--color-papel); color: var(--color-tinta); }
+  .pildora-avellana { background: var(--color-avellana); color: var(--color-papel); }
+  @media (hover: hover) { .pildora-avellana:hover:not(:disabled) { background: var(--color-avellana-oscuro); } }
+  .pildora-tinta { background: var(--color-tinta); color: var(--color-papel); }
+
+  /* Círculo con flecha (dentro de una píldora o suelto) */
+  .circulo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    transition: scale 300ms var(--ease-salida), background-color 200ms;
   }
-  .pieza-enlace:active { scale: 0.99; }
+  .circulo-tinta { background: var(--color-tinta); color: var(--color-papel); }
+  .circulo-papel { background: var(--color-papel); color: var(--color-tinta); }
+  .circulo-grande { width: 52px; height: 52px; }
+  @media (hover: hover) {
+    .pildora:hover .circulo, a:hover > .circulo, button:hover > .circulo { scale: 1.08; }
+  }
 
   .cifra { font-variant-numeric: tabular-nums; }
 
-  .foto-pieza { outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+  /* Sombreado suave del color de la categoría (--tinte en línea): tarjetas de
+     producto y ficha. Un halo cercano y una sombra larga hacia abajo. */
+  .sombra-tinte {
+    --tinte-fuerte: color-mix(in oklab, var(--tinte) 80%, var(--color-tinta) 20%);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--tinte) 40%, transparent),
+      0 4px 14px -4px color-mix(in oklab, var(--tinte-fuerte) 50%, transparent),
+      0 16px 36px -18px color-mix(in oklab, var(--tinte-fuerte) 70%, transparent);
+    transition: box-shadow 500ms var(--ease-salida);
+  }
+  /* Al pasar por encima (y la foto de la ficha): algo más marcado, sin pasar
+     de ~54px hacia abajo (el carrusel deja 56px de aire). */
+  .sombra-tinte-alta,
+  .group:hover > .sombra-tinte {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--tinte) 55%, transparent),
+      0 8px 20px -6px color-mix(in oklab, var(--tinte-fuerte) 65%, transparent),
+      0 24px 46px -22px color-mix(in oklab, var(--tinte-fuerte) 85%, transparent);
+  }
+
+  /* Ancho de página: a lo ancho de la pantalla, con un margen que crece con
+     ella (como la referencia: 67 px en 1440). Sin tope, para que en pantallas
+     grandes no quede una franja centrada con huecos a los lados. */
+  .contenedor {
+    width: 100%;
+    padding-inline: var(--margen);
+  }
+
+  /* ── Compatibilidad: páginas aún sin rediseñar (fases siguientes) ── */
+  .hoja { background: #fff; border-radius: var(--radius-hoja); box-shadow: var(--shadow-hoja); }
+  .hoja-enlace { transition: translate 240ms var(--ease-salida), box-shadow 240ms var(--ease-salida); }
+  @media (hover: hover) { .hoja-enlace:hover { translate: 0 -2px; box-shadow: var(--shadow-hoja-alta); } }
+  .foto { position: relative; overflow: hidden; border-radius: var(--radius-foto); background: var(--color-papel-seda); }
+  .vacio { border: 1.5px dashed var(--color-cordel); border-radius: var(--radius-hoja); color: var(--color-tinta-suave); }
+  .etiqueta {
+    display: inline-flex; align-items: center; gap: 0.4em; background: #fff;
+    border: 1px solid var(--color-cordel); border-radius: 999px; padding: 0.2em 0.85em;
+    font-weight: 600; line-height: 1.5; white-space: nowrap;
+  }
+  .etiqueta-salvia { background: var(--color-salvia); border-color: var(--color-salvia); color: var(--color-papel); }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 999px; font-weight: 600;
+    transition: background-color 180ms var(--ease-salida), scale 180ms var(--ease-salida);
+  }
+  .boton:active:not(:disabled) { scale: 0.98; }
+  .boton:disabled { cursor: not-allowed; opacity: 0.55; }
+  .boton-salvia { background: var(--color-tinta); color: var(--color-papel); }
+  .boton-papel { background: var(--color-papel); color: var(--color-tinta); }
+  .enlace { font-weight: 600; color: var(--color-salvia); text-underline-offset: 4px; }
+  @media (hover: hover) { .enlace:hover { text-decoration: underline; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -134,3 +225,112 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+@keyframes latido {
+  0% { scale: 0.4; }
+  55% { scale: 1.35; }
+  100% { scale: 1; }
+}
+
+/* Pantalla de carga: fuera si esta sesión ya la vio (ver Loader.tsx) */
+.ss-sin-carga [data-loader] { display: none; }
+
+/* Máscara de cada línea de un titular partido (SplitText añade "-mask" a la
+   clase de la línea): se agranda por abajo para no cortar la g, la j o la p. */
+.linea-mask { padding-bottom: 0.22em; margin-bottom: -0.22em; }
+
+/* Lo que aparece al hacer scroll empieza oculto (solo con JS; ver Reveals.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] { opacity: 0; }
+  html.js [data-split] { visibility: hidden; }
+}
+
+/* Estado inicial de la entrada del hero (GSAP lo sobrescribe en línea; ver Hero.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-hero-line] { transform: translateY(110%); }
+  html.js [data-hero-fade] { opacity: 0; }
+}
+
+@keyframes acercar {
+  from { scale: 1.18; }
+  to { scale: 1; }
+}
+@keyframes trazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* Aparece (p. ej. la punta de la flecha de la ficha, tras dibujarse la línea). */
+@keyframes aparece {
+  from { opacity: 0; }
+}
+/* Cifra que cambia (contador de /regalos): la nueva sube desde abajo. */
+@keyframes cifra {
+  from { translate: 0 70%; opacity: 0; }
+}
+/* Flecha que invita a seguir (vaivén suave). */
+@keyframes empuja {
+  50% { translate: 6px 0; }
+}
+
+/* Cabecera de la tienda: escondida hasta su entrada (ver TiendaHero.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.ss-editando) [data-tienda-in] { visibility: hidden; }
+}
+
+/* Tarjetas de la tienda: entran con GSAP (ver Tienda.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-card] { opacity: 0; }
+}
+
+/* ── Modo edición de textos (solo admin; ver src/components/edit/) ──
+   Sin apariciones: todo a la vista y quieto. Cada texto editable lleva un
+   contorno discontinuo; el que se está escribiendo, uno continuo. */
+html.ss-editando [data-reveal],
+html.ss-editando [data-hero-fade],
+html.ss-editando [data-card] { opacity: 1 !important; }
+html.ss-editando [data-split] { visibility: visible !important; }
+html.ss-editando [data-hero-line] { transform: none !important; }
+html.ss-editando body { padding-bottom: 96px; }
+.ss-editable {
+  outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 5px;
+  border-radius: 3px;
+  cursor: text;
+  transition: outline-color 150ms, background-color 150ms;
+}
+.ss-editable:hover { outline-color: currentColor; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ss-editable-activo,
+.ss-editable-activo:hover {
+  outline: 2px solid var(--color-avellana);
+  background: color-mix(in srgb, var(--color-avellana) 12%, transparent);
+  white-space: pre-wrap;
+  /* Mientras se escribe, el texto tal cual (los titulares van en mayúsculas
+     por CSS; si no, parecería que se guarda en mayúsculas). */
+  text-transform: none;
+}
+@keyframes panel {
+  from { translate: 100% 0; }
+  to { translate: 0 0; }
+}
+
+@keyframes aviso {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+html.ss-sobre-foto, html.ss-sobre-foto * { cursor: pointer; }
+
+/* Texto vacío: fuera del modo edición, su contenedor desaparece (sin dejar
+   una etiqueta o un párrafo hueco); dentro, queda un hueco para volver a
+   escribir. */
+html:not(.ss-editando) :is(main, footer) :is(p, h1, h2, h3, .pastilla, .pildora-texto):empty { display: none; }
+.ss-editable[data-vacio]::before {
+  content: "+ Añadir texto";
+  display: inline-block;
+  padding: 2px 10px;
+  font: 500 12px/1.6 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-style: normal;
+  opacity: 0.6;
+}
+.ss-editable-activo:empty { display: inline-block; min-width: 4ch; min-height: 1em; }

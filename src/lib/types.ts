@@ -1,4 +1,4 @@
-import type { ProductCategorySlug } from "@/lib/catalog";
+import type { BoxTint } from "@/lib/catalog";
 
 // ── Catálogo (versiones serializables de los modelos Prisma) ──────────
 
@@ -7,12 +7,23 @@ export interface ProductVariant {
   name: string;
 }
 
+/** Categoría de producto, como la ve la tienda. */
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  /** Hexadecimal (#dcc19e): el sombreado de sus tarjetas y su ficha. */
+  color: string;
+  /** Frase de su tanda en la tienda. */
+  intro: string | null;
+}
+
 export interface Product {
   id: string;
   name: string;
   description: string | null;
   tag: string | null;
-  category: ProductCategorySlug;
+  category: Pick<Category, "slug" | "name" | "color">;
   price: number;
   stock: number;
   isOffer: boolean;
@@ -42,8 +53,11 @@ export interface BoxType {
   name: string;
   tagline: string | null;
   description: string | null;
+  occasion: string | null;
   price: number | null;
   stock: number;
+  isOffer: boolean;
+  tint: BoxTint;
   allowBackorder: boolean;
   personalizationEnabled: boolean;
   imageUrl: string | null;

@@ -1,21 +1,34 @@
-import type { ProductCategory } from "@/generated/prisma/client";
+// Categorías de producto: las crea la admin (tabla `categories`, ver
+// src/lib/categories.ts). Aquí, los colores que se le sugieren al crearlas;
+// puede elegir cualquier otro.
+export const CATEGORY_SWATCHES = [
+  { label: "Arena", color: "#dcc19e" },
+  { label: "Lavanda", color: "#c9c4da" },
+  { label: "Rosa", color: "#e6bcb6" },
+  { label: "Kraft", color: "#e6d4b9" },
+  { label: "Melocotón", color: "#efc6a4" },
+  { label: "Miel", color: "#e9d08e" },
+  { label: "Terracota", color: "#d9a48c" },
+  { label: "Niebla", color: "#c9d3dc" },
+] as const;
 
-// Las tres categorías de producto individual son estructura del negocio
-// (no contenido editable): definen las secciones de /productos.
-export const PRODUCT_CATEGORIES = [
-  { slug: "velas-y-aromas", name: "Velas y aromas", db: "VELAS_AROMAS" },
-  { slug: "joyas", name: "Joyas", db: "JOYAS" },
-  { slug: "delicias", name: "Delicias", db: "DELICIAS" },
-] as const satisfies readonly { slug: string; name: string; db: ProductCategory }[];
+export const isHexColor = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 
-export type ProductCategorySlug = (typeof PRODUCT_CATEGORIES)[number]["slug"];
+// Colores que la admin puede dar a una caja (BoxType.tint): tokens de la
+// paleta, nunca un color escrito a mano. En /regalos, el fondo pasa de uno a
+// otro según la caja que esté a la vista.
+export const BOX_TINTS = {
+  arena: { label: "Arena", color: "var(--color-velas)" },
+  rosa: { label: "Rosa", color: "var(--color-delicias)" },
+  lavanda: { label: "Lavanda", color: "var(--color-joyas)" },
+  kraft: { label: "Kraft", color: "var(--color-kraft)" },
+  crema: { label: "Crema", color: "var(--color-crema)" },
+} as const;
 
-export function categoryFromDb(db: ProductCategory) {
-  return PRODUCT_CATEGORIES.find((c) => c.db === db)!;
-}
+export type BoxTint = keyof typeof BOX_TINTS;
 
-export function categoryFromSlug(slug: string) {
-  return PRODUCT_CATEGORIES.find((c) => c.slug === slug) ?? null;
+export function boxTint(value: string): BoxTint {
+  return value in BOX_TINTS ? (value as BoxTint) : "arena";
 }
 
 // Posiciones de imagen del sitio gestionadas desde el admin (SiteImage.key).
@@ -23,9 +36,25 @@ export function categoryFromSlug(slug: string) {
 // que se ve en la web.
 export const SITE_IMAGE_SLOTS = {
   logo: { label: "Logo", aspect: "4 / 1" },
-  "categoria.velas-y-aromas": { label: "Categoría: Velas y aromas", aspect: "4 / 3" },
-  "categoria.joyas": { label: "Categoría: Joyas", aspect: "4 / 3" },
-  "categoria.delicias": { label: "Categoría: Delicias", aspect: "4 / 3" },
+  // Portada
+  "home.hero": { label: "Portada · foto principal (a pantalla completa)", aspect: "16 / 9" },
+  "home.productos": { label: "Portada · qué encontrarás: Productos", aspect: "3 / 4" },
+  "home.regalos": { label: "Portada · qué encontrarás: Regalos", aspect: "3 / 4" },
+  "home.cajas": { label: "Portada · nuestras cajas (foto grande)", aspect: "4 / 5" },
+  "home.crea": { label: "Portada · crea tu regalo (la caja)", aspect: "1 / 1" },
+  // Regalos
+  "regalos.intro": { label: "Regalos · foto de la entrada", aspect: "3 / 4" },
+  "regalos.crea": { label: "Regalos · crea tu regalo (al final)", aspect: "4 / 5" },
+  // Todas las páginas
+  footer: { label: "Pie de página · franja de foto", aspect: "21 / 9" },
+  // Tienda
+  "tienda.hero": { label: "Tienda · foto de cabecera", aspect: "16 / 9" },
+  // Cuenta (entrar, crear cuenta, recuperar la contraseña)
+  cuenta: { label: "Cuenta · foto de entrar y crear cuenta", aspect: "3 / 4" },
 } as const;
 
 export type SiteImageKey = keyof typeof SITE_IMAGE_SLOTS;
+
+// Zoom de las fotos del sitio: por debajo de 1 se aleja (sobra marco).
+export const ZOOM_MIN = 0.5;
+export const ZOOM_MAX = 2.5;

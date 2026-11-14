@@ -1,43 +1,112 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from "@/lib/shipping";
 import { formatEuros } from "@/lib/format";
+import { Parallax } from "@/components/motion/Parallax";
+import { Drift } from "@/components/motion/Drift";
+import { SiteImg } from "./SiteImg";
 import { Wordmark } from "./Wordmark";
-import { getSiteImages } from "@/lib/site-images";
+import { Txt } from "@/components/edit/SiteContent";
 
-// Zócalo: cierre de la pared.
+const INSTAGRAM = "https://www.instagram.com/sweetsecret.atelier";
+const INSTAGRAM_HANDLE = "@sweetsecret.atelier";
+
+// Pie (estructura de la referencia): una foto grande a sangre y, montada sobre
+// su mitad inferior, una tarjeta oscura pegada al margen derecho que sube
+// bastante más rápido que la página (Instagram en lugar del boletín). Debajo, a
+// la izquierda, las columnas de enlaces; y al final, el logo, la frase y el ©.
+// En escritorio todo crece con el ancho de la pantalla, como en la referencia.
 export async function SiteFooter() {
-  const { logo } = await getSiteImages();
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="muro grid-cols-2 md:grid-cols-12">
-      <div className="pieza pieza-estano col-span-2 flex flex-col justify-between gap-6 p-6 md:col-span-4">
-        <Wordmark logo={logo} />
-        <p className="max-w-[34ch] text-[15px] text-tinta-suave">
-          Velas, joyas, delicias y cajas de regalo, o el tuyo pieza a pieza.
-        </p>
+    <footer className="mt-auto bg-papel">
+      <div className="relative h-[62vh] min-h-80 overflow-hidden bg-kraft md:h-[82vh] md:max-h-[860px] md:min-h-[560px]">
+        <Parallax amount={10} className="absolute inset-0">
+          <SiteImg k="footer" sizes="100vw" />
+        </Parallax>
       </div>
 
-      <nav aria-label="Pie" className="pieza pieza-estano col-span-2 grid gap-2 p-6 text-[15px] font-semibold md:col-span-3">
-        <Link href="/productos" className="w-fit underline-offset-4 hover:underline">Productos</Link>
-        <Link href="/regalos" className="w-fit underline-offset-4 hover:underline">Regalos</Link>
-        <Link href="/regalos/crea" className="w-fit underline-offset-4 hover:underline">Crea tu regalo</Link>
-      </nav>
+      <div className="contenedor relative">
+        {/* La tarjeta: en escritorio se monta sobre la foto; en móvil, debajo y solapada. */}
+        <div className="relative z-10 -mt-28 md:absolute md:right-[var(--margen)] md:top-0 md:mt-0 md:w-[38vw] md:-translate-y-[58%]">
+          {/* Medido en la referencia: se adelanta ~0,2 px por cada píxel de scroll. */}
+          <Drift speed={0.21} mobileSpeed={0.08}>
+            <div className="grid justify-items-center bg-tinta px-6 pb-10 pt-12 text-center text-papel md:px-[3.4vw] md:pb-[3.4vw] md:pt-[4.4vw]">
+              <h2 className="titular text-[40px] leading-[0.92] md:text-[clamp(44px,4.1vw,104px)]">
+                <Txt k="pie.instagram.titulo" />
+              </h2>
+              <p className="mt-5 max-w-[30ch] text-[14px] text-papel/70 md:text-[clamp(14px,1.05vw,20px)]">
+                <Txt k="pie.instagram.texto" />
+              </p>
 
-      <div className="pieza pieza-miel col-span-2 grid content-between gap-4 p-6 md:col-span-3">
-        <p className="font-display text-xl leading-tight">Envío a toda España</p>
-        <p className="text-[15px]">
-          <span className="cifra">{formatEuros(SHIPPING_COST)}</span>, gratis desde{" "}
-          <span className="cifra">{formatEuros(FREE_SHIPPING_THRESHOLD)}</span>.
-        </p>
+              <a
+                href={INSTAGRAM}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-9 grid w-full justify-items-center gap-8"
+              >
+                <span className="flex h-12 w-full items-center rounded-full border border-papel/45 px-5 text-left text-[12px] font-medium uppercase tracking-[0.06em] text-papel/85 transition-colors group-hover:border-papel md:h-[clamp(48px,3.6vw,68px)] md:px-[1.6vw] md:text-[clamp(12px,0.9vw,17px)]">
+                  {INSTAGRAM_HANDLE}
+                </span>
+                <span className="grid justify-items-center gap-3">
+                  <span className="grid size-[72px] place-items-center rounded-full bg-papel/25 md:size-[clamp(72px,5.4vw,104px)] transition-[scale,background-color] duration-500 ease-[var(--ease-salida)] group-hover:scale-110 group-hover:bg-papel group-hover:text-tinta">
+                    <ArrowUpRight aria-hidden strokeWidth={1} className="size-7" />
+                  </span>
+                  <span className="rotulo underline underline-offset-4 md:text-[clamp(11px,0.85vw,16px)]">Seguir</span>
+                </span>
+              </a>
+
+              <p className="mt-10 w-full border-t border-papel/25 pt-8 text-[12px] text-papel/55 md:text-[clamp(12px,0.9vw,17px)]">
+                <Txt k="pie.instagram.nota" />
+              </p>
+            </div>
+          </Drift>
+        </div>
+
+        {/* Columnas: a la izquierda, en el hueco que deja la tarjeta. */}
+        <div className="grid gap-10 pt-14 text-[15px] md:w-[calc(100%-38vw-4vw)] md:grid-cols-3 md:gap-[3vw] md:pt-[4vw] md:text-[clamp(16px,1.2vw,23px)] [&_.rotulo]:text-[11px] md:[&_.rotulo]:text-[clamp(11px,0.85vw,16px)]">
+          <nav aria-label="Pie" className="grid content-start gap-3 md:gap-[0.9vw]">
+            <p className="rotulo mb-1 text-tinta-suave">Explora</p>
+            <Link href="/productos" className="w-fit hover:opacity-60">Productos</Link>
+            <Link href="/regalos" className="w-fit hover:opacity-60">Regalos</Link>
+            <Link href="/regalos/crea" className="w-fit hover:opacity-60">Crea tu regalo</Link>
+            <Link href="/login" className="w-fit hover:opacity-60">Entrar o crear cuenta</Link>
+          </nav>
+          <div className="grid content-start gap-3 md:gap-[0.9vw]">
+            <p className="rotulo mb-1 text-tinta-suave">Síguenos</p>
+            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="w-fit hover:opacity-60">
+              Instagram
+            </a>
+          </div>
+          <div className="grid content-start gap-3 md:gap-[0.9vw]">
+            <p className="rotulo mb-1 text-tinta-suave">Envíos</p>
+            <p>A toda España</p>
+            <p className="text-tinta-suave">
+              <span className="cifra">{formatEuros(SHIPPING_COST)}</span>, gratis desde{" "}
+              <span className="cifra">{formatEuros(FREE_SHIPPING_THRESHOLD)}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-20 flex flex-wrap items-end justify-between gap-6 pb-10 md:mt-[10vw] md:pb-[2.8vw]">
+          <div className="grid gap-4">
+            <Wordmark size="sm" />
+            <p className="text-[12px] leading-snug text-tinta-suave">
+              <Txt k="pie.lema" />
+            </p>
+            <p className="cifra text-[12px]">© {year} Sweet Secret Atelier. Todos los derechos reservados.</p>
+          </div>
+          <a
+            href={INSTAGRAM}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[12px] text-tinta-suave underline underline-offset-4 hover:text-tinta"
+          >
+            {INSTAGRAM_HANDLE}
+          </a>
+        </div>
       </div>
-
-      <a
-        href="https://www.instagram.com/sweetsecret.atelier"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="pieza pieza-naranja pieza-enlace col-span-2 flex items-end p-6 font-semibold md:col-span-2"
-      >
-        @sweetsecret.atelier
-      </a>
     </footer>
   );
 }

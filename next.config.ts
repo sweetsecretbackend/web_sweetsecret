@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // cross-origin requests.
   allowedDevOrigins: ["192.168.56.1"],
   images: {
+    // Todas las fotos pasan por el optimizador (/_next/image): el navegador
+    // nunca las pide a R2 directamente, solo a nuestro dominio. Así se ven
+    // aunque el acceso a Cloudflare esté cortado en la red del visitante
+    // (los bloqueos de LaLiga en España).
     remotePatterns: [
       // Default Cloudflare R2 public bucket domain.
       { protocol: "https", hostname: "*.r2.dev" },
