@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { ImagePlus, LoaderCircle, Trash2, Upload, X } from "lucide-react";
+import { ImagePlus, Images, LoaderCircle, Trash2, Upload, X } from "lucide-react";
 import { SITE_IMAGE_SLOTS, ZOOM_MAX, ZOOM_MIN, type SiteImageKey } from "@/lib/catalog";
 import type { SiteImageData } from "@/lib/site-images";
 import { discardUpload, removeSiteImage, saveSiteImage } from "@/lib/site-image-actions";
 import { UnreachablePhotoError, uploadPhoto, viaServer } from "@/lib/upload-photo";
 import { useSiteContent } from "./SiteContent";
+import { PhotoLibraryDialog } from "@/components/fotos/PhotoLibrary";
 
 // Fotos en el modo edición. Dos piezas:
 //  - Capa de botones: encima de cada foto visible (marcas data-img-slot que
@@ -15,8 +16,10 @@ import { useSiteContent } from "./SiteContent";
 //    colocada con la posición real de cada foto, para quedar siempre por
 //    encima de degradados y textos.
 //  - Panel lateral: la foto entera (se pulsa donde está lo importante para
-//    fijar el punto focal), zoom, descripción, subir otra o quitarla. Todo se
-//    ve al momento en la página; se guarda al pulsar «Guardar».
+//    fijar el punto focal), zoom, descripción, subir otra, elegirla de la
+//    galería o quitarla. Todo se ve al momento en la página; se guarda al
+//    pulsar «Guardar». Las fotos subidas se quedan en la galería aunque no se
+//    guarden (solo se borra una subida rota).
 
 interface Spot {
   key: SiteImageKey;
@@ -212,7 +215,7 @@ function visibleCrop(photo: Size, frame: Size, focalX: number, focalY: number, z
 function ImagePanel({ slot }: { slot: SiteImageKey }) {
   const { images, setImage, openImage, setStatus } = useSiteContent();
   const meta = SITE_IMAGE_SLOTS[slot];
-  const isLogo = slot === "logo";
+  const isLogo = slot.startsWith("logo");
   // Lo guardado al abrir: «Cancelar» vuelve aquí.
   const [original] = useState<SiteImageData | null>(() => images[slot] ?? null);
   const [draft, setDraft] = useState<SiteImageData | null>(original);
@@ -222,6 +225,7 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
   // cerrar el panel.
   const [unreachable, setUnreachable] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
+  const [gallery, setGallery] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(original);
@@ -251,17 +255,16 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
 
   const close = (keep: boolean) => {
     if (unreachable) void discardUpload(unreachable);
-    if (!keep) {
-      setImage(slot, undefined);
-      // Una foto subida en esta sesión del panel que no se llegó a guardar.
-      if (draft && draft.url !== original?.url) void discardUpload(draft.url);
-    }
+    if (!keep) setImage(slot, undefined);
     openImage(null);
   };
 
+  // Una foto nueva (subida o de la galería): centrada y sin zoom.
+  const putPhoto = (url: string) => update({ url, alt: draft?.alt ?? "", focalX: 50, focalY: 50, zoom: 1 });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !saving && !uploading) close(false);
+      if (e.key === "Escape" && !saving && !uploading && !gallery) close(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -286,9 +289,7 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
         if (err instanceof UnreachablePhotoError) setUnreachable(err.url);
         throw err;
       }
-      // Si había otra subida sin guardar, fuera.
-      if (draft && draft.url !== original?.url) void discardUpload(draft.url);
-      update({ url, alt: draft?.alt ?? "", focalX: 50, focalY: 50, zoom: 1 });
+      putPhoto(url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo subir la foto.");
     } finally {
@@ -427,6 +428,15 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
             <Upload aria-hidden strokeWidth={1.5} className="size-4" />
             {draft ? "Subir otra" : "Subir foto"}
           </button>
+          <button
+            type="button"
+            onClick={() => setGallery(true)}
+            disabled={uploading || saving}
+            className="flex h-10 items-center gap-2 rounded-full border border-cordel/70 px-5 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors hover:border-tinta disabled:opacity-50"
+          >
+            <Images aria-hidden strokeWidth={1.5} className="size-4" />
+            Galería
+          </button>
           {draft && (
             <button
               type="button"
@@ -526,6 +536,7 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
           {saving ? "Guardando…" : "Guardar"}
         </button>
       </footer>
+      {gallery && <PhotoLibraryDialog title={`Galería · ${meta.label}`} current={draft?.url} onClose={() => setGallery(false)} onPick={putPhoto} />}
     </aside>,
     document.body,
   );

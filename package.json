@@ -11,7 +11,8 @@
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo.ts",
     "admin": "tsx prisma/admin.ts",
-    "fotos:limpiar": "tsx prisma/limpiar-fotos.ts"
+    "fotos:limpiar": "tsx prisma/limpiar-fotos.ts",
+    "fotos:importar": "tsx prisma/importar-fotos.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1109.0",

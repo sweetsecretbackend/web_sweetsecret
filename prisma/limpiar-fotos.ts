@@ -1,6 +1,8 @@
-// Fotos huérfanas en R2: subidas desde la web (modo edición → sitio/, panel
-// de administración → productos/ y cajas/) que ya no usa nada (p. ej. se
-// cerró el navegador sin guardar).
+// Fotos de R2 que no usa nada: subidas desde la web (modo edición → sitio/,
+// panel → productos/ y cajas/, galería → biblioteca/). Ahora es normal que
+// haya (la galería guarda todo lo subido para volver a usarlo), así que esto
+// es solo para hacer limpieza a lo grande; lo normal es borrar desde la
+// galería (/admin/fotos), foto a foto.
 //
 //   npm run fotos:limpiar             las lista
 //   npm run fotos:limpiar -- --borrar las borra
@@ -29,7 +31,7 @@ async function main() {
   ]);
   const used = new Set(urls.flat().filter(Boolean));
   const keys: string[] = [];
-  for (const prefix of ["sitio/", "productos/", "cajas/"]) {
+  for (const prefix of ["sitio/", "productos/", "cajas/", "biblioteca/"]) {
     let token: string | undefined;
     do {
       const page = await r2.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }));
@@ -39,7 +41,7 @@ async function main() {
   }
 
   const orphans = keys.filter((k) => !used.has(`${base}/${k}`));
-  console.log(`${keys.length} fotos subidas (sitio/, productos/, cajas/), ${orphans.length} sin usar.`);
+  console.log(`${keys.length} fotos subidas (sitio/, productos/, cajas/, biblioteca/), ${orphans.length} sin usar.`);
   for (const k of orphans) console.log("·", k);
   if (!process.argv.includes("--borrar") || !orphans.length) return;
   for (const k of orphans) await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: k }));

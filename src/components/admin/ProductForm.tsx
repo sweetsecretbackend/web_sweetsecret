@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ProductInput } from "@/lib/admin-types";
 import type { Category } from "@/lib/types";
@@ -22,9 +22,8 @@ export function ProductForm({ initial, categories }: { initial: FormState; categ
   const [form, setForm] = useState<FormState>(initial);
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  // Lo último guardado: para saber si hay cambios y qué foto es la buena.
+  // Lo último guardado: para saber si hay cambios.
   const [savedSnapshot, setSavedSnapshot] = useState(() => snapshot(initial));
-  const savedImage = useRef(initial.imageUrl);
   const isNew = !initial.id;
   const dirty = snapshot(form) !== savedSnapshot;
 
@@ -43,7 +42,6 @@ export function ProductForm({ initial, categories }: { initial: FormState; categ
       return;
     }
     setErrors({});
-    savedImage.current = form.imageUrl;
     setSavedSnapshot(snapshot(form));
     setStatus({ kind: "saved" });
     if (isNew) router.replace(`/admin/productos/${result.id}`);
@@ -195,7 +193,6 @@ export function ProductForm({ initial, categories }: { initial: FormState; categ
               value={form.imageUrl}
               onChange={(url) => set("imageUrl", url)}
               folder="productos"
-              isSaved={(url) => url === savedImage.current}
               aspect="4 / 5"
               error={errors.image}
             />

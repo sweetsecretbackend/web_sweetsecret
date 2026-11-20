@@ -27,12 +27,12 @@ export async function SiteHeader() {
         <div className="flex items-center">
           <MobileMenu links={NAV_LINKS} isLoggedIn={isLoggedIn} isAdmin={isAdmin} />
           <Link href="/" aria-label="Sweet Secret, inicio" className="hidden md:block">
-            <Wordmark size="sm" />
+            <Wordmark size="cabecera" />
           </Link>
         </div>
 
         <Link href="/" aria-label="Sweet Secret, inicio" className="md:hidden">
-          <Wordmark size="sm" />
+          <Wordmark size="cabecera" />
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-9 md:flex">
           {NAV_LINKS.map((link) => (

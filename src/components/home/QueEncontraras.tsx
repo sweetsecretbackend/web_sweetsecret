@@ -156,7 +156,7 @@ export function QueEncontraras({ productos, regalos }: { productos: Side; regalo
             fin en pantallas grandes y las tarjetitas no rozan el borde. */}
         <div
           data-doors
-          className="mx-auto mt-14 grid grid-cols-2 items-center gap-x-3 gap-y-12 md:mt-24 md:max-w-[min(1320px,80vw)] md:grid-cols-[1fr_minmax(0,320px)_1fr] md:gap-x-12 lg:gap-x-20"
+          className="mx-auto mt-14 grid grid-cols-2 items-start gap-x-3 gap-y-12 md:mt-24 md:max-w-[min(1320px,80vw)] md:grid-cols-[1fr_minmax(0,320px)_1fr] md:items-center md:gap-x-12 lg:gap-x-20"
         >
           <div data-reveal className="order-first col-span-2 mx-auto grid max-w-[36ch] gap-4 text-center md:order-none md:col-span-1 md:row-start-1 md:col-start-2">
             <p className="text-[17px] leading-relaxed md:text-[19px]">

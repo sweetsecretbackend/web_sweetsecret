@@ -35,7 +35,10 @@ export function boxTint(value: string): BoxTint {
 // Cada una declara su relación de aspecto para que el editor recorte igual
 // que se ve en la web.
 export const SITE_IMAGE_SLOTS = {
-  logo: { label: "Logo", aspect: "4 / 1" },
+  // Logo completo (con «MORE THAN A GIFT»): cabecera, pie y telón de carga.
+  // PNG/WebP con fondo transparente: se pinta del color del texto de cada
+  // sitio (ver <Wordmark>).
+  logo: { label: "Logo", aspect: "28 / 9" },
   // Portada
   "home.hero": { label: "Portada · foto principal (a pantalla completa)", aspect: "16 / 9" },
   "home.productos": { label: "Portada · qué encontrarás: Productos", aspect: "3 / 4" },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { BOX_TINTS, type BoxTint } from "@/lib/catalog";
@@ -40,9 +40,6 @@ export function BoxForm({ initial, slug }: { initial: FormState; slug?: string }
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedSnapshot, setSavedSnapshot] = useState(() => snapshot(initial));
-  const savedImage = useRef(initial.imageUrl);
-  // Fotos de las opciones ya guardadas (las demás son subidas pendientes).
-  const savedOptionPhotos = useRef(new Set(initial.components.flatMap((c) => c.options.map((o) => o.imageUrl).filter(Boolean))));
   const [newComponent, setNewComponent] = useState("");
   const isNew = !initial.id;
   const dirty = snapshot(form) !== savedSnapshot;
@@ -78,8 +75,6 @@ export function BoxForm({ initial, slug }: { initial: FormState; slug?: string }
       return;
     }
     setErrors({});
-    savedImage.current = form.imageUrl;
-    savedOptionPhotos.current = new Set(form.components.flatMap((c) => c.options.map((o) => o.imageUrl).filter(Boolean)));
     setSavedSnapshot(snapshot(form));
     setStatus({ kind: "saved" });
     if (isNew) router.replace(`/admin/cajas/${result.id}`);
@@ -230,7 +225,7 @@ export function BoxForm({ initial, slug }: { initial: FormState; slug?: string }
                         onChange={(options) => setComponent(c.key, { options })}
                         addPlaceholder="Añade una opción y pulsa Intro"
                         itemLabel="opción"
-                        photos={{ folder: "cajas", isSaved: (url) => savedOptionPhotos.current.has(url) }}
+                        photos
                       />
                     </div>
                   )}
@@ -279,7 +274,6 @@ export function BoxForm({ initial, slug }: { initial: FormState; slug?: string }
               value={form.imageUrl}
               onChange={(url) => set("imageUrl", url)}
               folder="cajas"
-              isSaved={(url) => url === savedImage.current}
               aspect="4 / 5"
               error={errors.image}
             />

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
-import { discardUpload } from "@/lib/site-image-actions";
-import { uploadPhoto, viaServer } from "@/lib/upload-photo";
+import { ArrowDown, ArrowUp, ImagePlus, Plus, X } from "lucide-react";
+import { thumb } from "@/lib/upload-photo";
+import { PhotoLibraryDialog } from "@/components/fotos/PhotoLibrary";
 import { buttonClass, inputClass } from "./ui";
 
 // Lista de nombres editable (variantes de un producto, opciones de un
@@ -35,9 +35,8 @@ export function NameList({
   emptyText?: string;
   /** Para los lectores de pantalla: «variante», «opción»… */
   itemLabel: string;
-  /** Una foto por fila. `isSaved` dice si una foto es la guardada (las demás,
-   *  subidas que aún no se han guardado, se borran al sustituirlas). */
-  photos?: { folder: "cajas" | "productos"; isSaved: (url: string) => boolean };
+  /** Una foto por fila (se elige de la galería). */
+  photos?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const addInput = useRef<HTMLInputElement>(null);
@@ -67,11 +66,7 @@ export function NameList({
                 <RowPhoto
                   url={item.imageUrl ?? null}
                   label={item.name}
-                  folder={photos.folder}
-                  onChange={(url) => {
-                    if (item.imageUrl && !photos.isSaved(item.imageUrl)) void discardUpload(item.imageUrl);
-                    onChange(items.map((r) => (r.key === item.key ? { ...r, imageUrl: url } : r)));
-                  }}
+                  onChange={(url) => onChange(items.map((r) => (r.key === item.key ? { ...r, imageUrl: url } : r)))}
                 />
               )}
               <input
@@ -129,46 +124,29 @@ export function NameList({
   );
 }
 
-/** Miniatura de la foto de una fila: se pulsa para subir o cambiar; la cruz la quita. */
-function RowPhoto({
-  url,
-  label,
-  folder,
-  onChange,
-}: {
-  url: string | null;
-  label: string;
-  folder: "cajas" | "productos";
-  onChange: (url: string | null) => void;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+/** Miniatura de la foto de una fila: se pulsa para elegirla en la galería
+ *  (donde también se suben); la cruz la quita. */
+function RowPhoto({ url, label, onChange }: { url: string | null; label: string; onChange: (url: string | null) => void }) {
+  const [gallery, setGallery] = useState(false);
   return (
     <span className="relative shrink-0">
       <button
         type="button"
-        onClick={() => input.current?.click()}
-        disabled={busy}
+        onClick={() => setGallery(true)}
         aria-label={url ? `Cambiar la foto de «${label}»` : `Añadir una foto a «${label}»`}
-        title={error ?? (url ? "Cambiar la foto" : "Añadir foto")}
+        title={url ? "Cambiar la foto" : "Añadir foto"}
         className={`relative grid size-10 place-items-center overflow-hidden rounded-[8px] border bg-crema text-tinta-suave transition-colors hover:border-tinta hover:text-tinta ${
-          error ? "border-[#a8473a]" : url ? "border-cordel/50" : "border-dashed border-cordel"
+          url ? "border-cordel/50" : "border-dashed border-cordel"
         }`}
       >
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- miniatura por el optimizador
-          <img src={viaServer(url)} alt="" className="absolute inset-0 size-full object-cover" />
+          <img src={thumb(url)} alt="" className="absolute inset-0 size-full object-cover" />
         ) : (
           <ImagePlus aria-hidden strokeWidth={1.5} className="size-4" />
         )}
-        {busy && (
-          <span className="absolute inset-0 grid place-items-center bg-papel/80">
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          </span>
-        )}
       </button>
-      {url && !busy && (
+      {url && (
         <button
           type="button"
           onClick={() => onChange(null)}
@@ -178,27 +156,7 @@ function RowPhoto({
           <X aria-hidden className="size-3" />
         </button>
       )}
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/avif,image/heic"
-        className="sr-only"
-        tabIndex={-1}
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          setBusy(true);
-          setError(null);
-          try {
-            onChange(await uploadPhoto(file, { folder, maxSide: 1200 }));
-          } catch (err) {
-            setError(err instanceof Error ? err.message : "No se pudo subir la foto.");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
+      {gallery && <PhotoLibraryDialog title={`Foto de «${label}»`} current={url} onClose={() => setGallery(false)} onPick={onChange} />}
     </span>
   );
 }

@@ -106,7 +106,8 @@ export function CreaTuRegalo({ products }: { products: Piece[] }) {
           </Link>
         </div>
 
-        <div data-stage className="relative mx-auto aspect-square w-full max-w-[640px] max-md:order-2 max-md:my-4">
+        {/* En móvil, más estrecho: los productos de los lados sobresalen un 5,5 % del escenario y, a todo el ancho, rozaban el borde de la pantalla. */}
+        <div data-stage className="relative mx-auto aspect-square w-full max-w-[640px] max-md:order-2 max-md:my-4 max-md:w-[84%]">
           <div
             data-box
             className="absolute left-1/2 top-1/2 aspect-square w-[54%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[var(--radius-tarjeta)] bg-kraft shadow-[0_30px_60px_-30px_rgb(60_40_10/0.45)]"

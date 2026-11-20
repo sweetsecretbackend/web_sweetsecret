@@ -234,6 +234,11 @@
 
 /* Pantalla de carga: fuera si esta sesión ya la vio (ver Loader.tsx) */
 .ss-sin-carga [data-loader] { display: none; }
+/* El logo del telón entra en el primer pintado, sin esperar al JS */
+[data-loader] [data-logo] { animation: telon-logo 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+@keyframes telon-logo {
+  from { opacity: 0; translate: 0 12px; }
+}
 
 /* Máscara de cada línea de un titular partido (SplitText añade "-mask" a la
    clase de la línea): se agranda por abajo para no cortar la g, la j o la p. */

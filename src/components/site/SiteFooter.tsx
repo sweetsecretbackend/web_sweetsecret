@@ -33,6 +33,10 @@ export async function SiteFooter() {
           {/* Medido en la referencia: se adelanta ~0,2 px por cada píxel de scroll. */}
           <Drift speed={0.21} mobileSpeed={0.08}>
             <div className="grid justify-items-center bg-tinta px-6 pb-10 pt-12 text-center text-papel md:px-[3.4vw] md:pb-[3.4vw] md:pt-[4.4vw]">
+              {/* El logo, en crema, encima del titular */}
+              <div className="mb-8 md:mb-[2.4vw] [&_[data-wordmark]]:text-papel">
+                <Wordmark size="tarjeta" center />
+              </div>
               <h2 className="titular text-[40px] leading-[0.92] md:text-[clamp(44px,4.1vw,104px)]">
                 <Txt k="pie.instagram.titulo" />
               </h2>
@@ -91,7 +95,7 @@ export async function SiteFooter() {
 
         <div className="mt-20 flex flex-wrap items-end justify-between gap-6 pb-10 md:mt-[10vw] md:pb-[2.8vw]">
           <div className="grid gap-4">
-            <Wordmark size="sm" />
+            <Wordmark size="pie" />
             <p className="text-[12px] leading-snug text-tinta-suave">
               <Txt k="pie.lema" />
             </p>

@@ -6,9 +6,14 @@ import { getImageProps } from "next/image";
 
 /** La foto servida por nuestro servidor (el optimizador de Next), como la ve
  *  la web publicada: el navegador no la pide a R2 directamente. */
-export function viaServer(url: string) {
-  return getImageProps({ src: url, alt: "", width: 1080, height: 1080 }).props.src;
+export function viaServer(url: string, width = 1080) {
+  return getImageProps({ src: url, alt: "", width, height: width }).props.src;
 }
+
+/** Miniatura (galería, listas del admin). */
+export const thumb = (url: string) => viaServer(url, 384);
+
+export type UploadFolder = "sitio" | "productos" | "cajas" | "biblioteca";
 
 /** ¿Carga esta imagen, a través de nuestro servidor? (con un tope de 20 s) */
 export function loads(url: string): Promise<boolean> {
@@ -36,7 +41,11 @@ export async function shrink(file: File, maxSide: number): Promise<Blob> {
     // Hay JPG que el navegador no sabe reducir (CMYK, por ejemplo): si son
     // de un formato admitido y no pesan demasiado, se suben tal cual.
     if (["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size <= 10 * 1024 * 1024) return file;
-    throw new Error("No se ha podido leer esa foto. Prueba a guardarla otra vez como JPG o PNG.");
+    throw new Error(
+      /\.hei[cf]$/i.test(file.name) || /hei[cf]/i.test(file.type)
+        ? "Este navegador no sabe abrir fotos HEIC (las del iPhone). Pásala antes a JPG, o súbela desde el propio iPhone (Safari la convierte sola)."
+        : "No se ha podido leer esa foto. Prueba a guardarla otra vez como JPG o PNG.",
+    );
   }
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -64,11 +73,12 @@ export class UnreachablePhotoError extends Error {
 }
 
 /** Reduce, sube y comprueba una foto. Devuelve su dirección. */
-export async function uploadPhoto(file: File, { folder, maxSide = 2400 }: { folder: "sitio" | "productos" | "cajas"; maxSide?: number }) {
+export async function uploadPhoto(file: File, { folder, maxSide = 2400 }: { folder: UploadFolder; maxSide?: number }) {
   if (!file.type.startsWith("image/")) throw new Error("Eso no es una foto.");
   const blob = await shrink(file, maxSide);
   const form = new FormData();
-  form.append("file", new File([blob], "foto", { type: blob.type }));
+  // Con su nombre: la clave en R2 lo lleva y la galería lo enseña.
+  form.append("file", new File([blob], file.name || "foto", { type: blob.type }));
   form.append("folder", folder);
   const res = await fetch("/api/admin/upload", { method: "POST", body: form });
   const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };

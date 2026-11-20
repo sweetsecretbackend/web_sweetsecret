@@ -42,4 +42,6 @@ export const auth = betterAuth({
   },
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
+  // En desarrollo, también desde el móvil por Tailscale (https://<equipo>.ts.net).
+  trustedOrigins: process.env.NODE_ENV === "development" ? ["https://*.ts.net"] : [],
 });

@@ -32,6 +32,13 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 // la velocidad. Abajo, sobre las cajas: contador, progreso y nombres (o
 // puntos) para saltar a cada una.
 //
+// Se fija con `position: sticky` dentro de un contenedor tan alto como el
+// recorrido (no con el `pin` de ScrollTrigger): en los móviles reales el
+// scroll va en otro hilo y con inercia, y el pin (cambiar a `fixed` por JS al
+// entrar y al salir) daba tirones; además, al esconderse la barra del
+// navegador la pantalla crece y la sección no: el contenedor se pinta del mismo
+// color, así esa franja no se nota. Igual en iPhone, Android y escritorio.
+//
 // Con movimiento reducido no se fija: la pista se desliza en horizontal de
 // forma nativa. En el modo edición se fija igual (para llegar a cada caja),
 // pero sin animaciones de entrada.
@@ -70,6 +77,8 @@ function blend(center: number, mids: number[], colors: string[]) {
 
 export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
   const root = useRef<HTMLElement>(null);
+  // Contenedor alto por el que «viaja» la sección fija (sticky).
+  const outer = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
@@ -117,7 +126,11 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
       // Todo lo que depende de cuánto se ha desplazado la pista (x) y del ancho visible.
       const paint = (x: number, width: number) => {
         const center = x + width / 2;
-        if (mids.length) section.style.backgroundColor = blend(center, mids, colors);
+        if (mids.length) {
+          const color = blend(center, mids, colors);
+          section.style.backgroundColor = color;
+          if (outer.current) outer.current.style.backgroundColor = color;
+        }
 
         if (boxMids.length) {
           let best = 0;
@@ -186,7 +199,8 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
 
       // ── Recorrido fijado ──
       const pinned = (mobile: boolean) => {
-        gsap.set(section, { overflowX: "hidden" });
+        const wrap = outer.current!;
+        gsap.set(section, { position: "sticky", top: 0, overflowX: "hidden", scrollSnapType: "none" });
         measure();
 
         // Línea de tiempo en «pantallas de scroll»: quieto en cada panel y paso al siguiente.
@@ -250,17 +264,27 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
         const skewTo = leaners.length && !editing ? gsap.quickTo(leaners, "skewX", { duration: 0.5, ease: "power3" }) : null;
         const settle = gsap.delayedCall(0.15, () => skewTo?.(0)).pause();
 
+        // Recorrido en px: cada «pantalla de scroll» de PACE es el alto de la
+        // ventana (en móvil, menos). El contenedor mide eso + la sección, y la
+        // sección sticky se queda arriba justo ese recorrido.
+        const distance = () => Math.round(tl.duration() * window.innerHeight * (mobile ? PACE.mobile : 1));
+        const size = () => {
+          wrap.style.height = `${distance() + section.offsetHeight}px`;
+        };
+        size();
+        ScrollTrigger.addEventListener("refreshInit", size);
+
+        // Pantallas táctiles: cada deslizamiento lleva a la caja siguiente o a la
+        // anterior (ver más abajo); el scroll ya llega suave, así que la pista
+        // lo sigue casi sin retraso.
+        const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
         const st = ScrollTrigger.create({
           animation: tl,
-          trigger: section,
+          trigger: wrap,
           start: "top top",
-          // Cada «pantalla de scroll» de PACE: el alto de la ventana (en móvil, menos).
-          end: () => `+=${Math.round(tl.duration() * window.innerHeight * (mobile ? PACE.mobile : 1))}`,
-          pin: true,
-          // <main> es flex y, con padre flex, ScrollTrigger no reserva el recorrido por defecto.
-          pinSpacing: true,
-          scrub: 0.8,
-          anticipatePin: 1,
+          end: () => `+=${distance()}`,
+          scrub: touch ? 0.3 : 0.8,
           invalidateOnRefresh: true,
           onRefresh: () => {
             measure();
@@ -273,15 +297,143 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
           },
         });
 
+        // Posición de scroll de cada panel quieto (la entrada, arriba del todo).
+        const yAt = (k: number) =>
+          st.start + (k === 0 ? 0 : (holdAt[k] + PACE.dwell / 2) / tl.duration()) * (st.end - st.start);
+        const nearest = () => {
+          let best = 0;
+          panels.forEach((_, k) => {
+            if (Math.abs(yAt(k) - window.scrollY) < Math.abs(yAt(best) - window.scrollY)) best = k;
+          });
+          return best;
+        };
+
+        // ── Táctil: un deslizamiento = un panel ──
+        // En el móvil se desliza con fuerza y la inercia pasaba caja y media.
+        // Mientras la sección está fijada, el dedo no mueve la página: al
+        // soltar, si se ha arrastrado lo bastante (en vertical o en
+        // horizontal), se va suave al panel siguiente o al anterior, sea cual
+        // sea la fuerza. Solo al bajar desde el cierre el scroll es el normal
+        // (para seguir hasta el pie); y desde ahí, mientras la sección aún
+        // asoma, deslizar hacia abajo vuelve al cierre.
+        // iOS decide en el PRIMER touchmove si el gesto hace scroll nativo: si
+        // ese no se cancela, los siguientes ya no se pueden cancelar (y el
+        // scroll nativo y el deslizamiento se pisaban). Por eso se decide y se
+        // cancela en el primer movimiento, sin umbral.
+        const last = panels.length - 1;
+        let current = nearest();
+        let moving: gsap.core.Tween | null = null;
+        const glide = (k: number, duration = 0.9) => {
+          current = gsap.utils.clamp(0, last, k);
+          const target = Math.round(yAt(current));
+          const proxy = { y: window.scrollY };
+          moving?.kill();
+          moving = gsap.to(proxy, {
+            y: target,
+            duration,
+            ease: "power2.inOut",
+            onUpdate: () => window.scrollTo(0, proxy.y),
+            onComplete: () => {
+              moving = null;
+            },
+          });
+        };
+        const cleanups: (() => void)[] = [];
+        if (touch) {
+          let startX = 0;
+          let startY = 0;
+          // «in»: sección fijada; «tail»: ya pasada pero aún asoma (o el pie justo debajo).
+          let zone: "in" | "tail" | null = null;
+          let mode: "own" | "native" | null = null;
+          const where = () => {
+            const y = window.scrollY;
+            if (y >= st.start - 2 && y <= st.end + 2) return "in";
+            if (y > st.end && y < st.end + section.offsetHeight) return "tail";
+            return null;
+          };
+          // Cesta, menú, editor…: sus propios scrolls.
+          const outside = (e: TouchEvent) =>
+            !(e.target instanceof Element) || !!e.target.closest("[data-lenis-prevent], [role=dialog]");
+          const onStart = (e: TouchEvent) => {
+            zone = where();
+            mode = e.touches.length > 1 || outside(e) || !zone ? "native" : null;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            // Si no hay un deslizamiento en marcha, el panel es el que se ve.
+            if (!moving && zone === "in") current = nearest();
+          };
+          const onMove = (e: TouchEvent) => {
+            if (mode === "native") return;
+            if (mode === null) {
+              const dy = startY - e.touches[0].clientY;
+              const dx = startX - e.touches[0].clientX;
+              if (dx === 0 && dy === 0) return;
+              const horizontal = Math.abs(dx) > Math.abs(dy);
+              const forward = (horizontal ? dx : dy) > 0;
+              if (zone === "tail") {
+                // Pasado el cierre: solo «volver» (dedo hacia abajo) es nuestro.
+                mode = !horizontal && !forward ? "own" : "native";
+              } else {
+                // En el cierre, bajar sigue hasta el pie con el scroll normal.
+                const onLast = current === last && window.scrollY >= yAt(last) - 2;
+                mode = !horizontal && forward && onLast && !moving ? "native" : "own";
+              }
+              if (mode === "native") return;
+            }
+            if (e.cancelable) e.preventDefault();
+          };
+          const onEnd = (e: TouchEvent) => {
+            if (mode !== "own") return;
+            mode = null;
+            const dy = startY - e.changedTouches[0].clientY;
+            const dx = startX - e.changedTouches[0].clientX;
+            const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+            if (zone === "tail") {
+              if (d < -30) glide(last);
+              return;
+            }
+            // Arrastre corto: se queda (y si estaba a medias, se recoloca).
+            glide(Math.abs(d) < 30 ? current : current + Math.sign(d));
+          };
+          // Si se para a medias entre dos paneles con el scroll normal, se
+          // recoloca en el más cercano.
+          const onScrollEnd = () => {
+            if (moving || mode !== null || where() !== "in" || window.scrollY > st.end - 2) return;
+            const k = nearest();
+            if (Math.abs(yAt(k) - window.scrollY) > 4) glide(k, 0.6);
+            else current = k;
+          };
+          window.addEventListener("touchstart", onStart, { passive: true });
+          window.addEventListener("touchmove", onMove, { passive: false });
+          window.addEventListener("touchend", onEnd, { passive: true });
+          window.addEventListener("touchcancel", onEnd, { passive: true });
+          ScrollTrigger.addEventListener("scrollEnd", onScrollEnd);
+          cleanups.push(() => {
+            window.removeEventListener("touchstart", onStart);
+            window.removeEventListener("touchmove", onMove);
+            window.removeEventListener("touchend", onEnd);
+            window.removeEventListener("touchcancel", onEnd);
+            ScrollTrigger.removeEventListener("scrollEnd", onScrollEnd);
+            moving?.kill();
+          });
+        }
+
         goTo.current = (i) => {
           const k = panels.indexOf(boxPanels[i]);
-          const y = st.start + ((holdAt[k] + PACE.dwell / 2) / tl.duration()) * (st.end - st.start);
+          if (touch) return glide(k, 1.1);
           const lenis = getLenis();
-          if (lenis) lenis.scrollTo(y, { duration: 1.4 });
-          else window.scrollTo({ top: y, behavior: "smooth" });
+          if (lenis) lenis.scrollTo(yAt(k), { duration: 1.4 });
+          else window.scrollTo({ top: yAt(k), behavior: "smooth" });
         };
 
         paint(0, section.clientWidth);
+        return () => {
+          cleanups.forEach((fn) => fn());
+          ScrollTrigger.removeEventListener("refreshInit", size);
+          wrap.style.height = "";
+          wrap.style.backgroundColor = "";
+          section.style.backgroundColor = "";
+        };
       };
 
       const setup = contextSafe!(() => {
@@ -319,6 +471,7 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
   };
 
   return (
+    <div ref={outer} className="relative">
     <section
       ref={root}
       aria-labelledby="regalos-titulo"
@@ -386,6 +539,7 @@ export function Escaparate({ boxes }: { boxes: BoxTypeDetail[] }) {
         </div>
       )}
     </section>
+    </div>
   );
 }
 

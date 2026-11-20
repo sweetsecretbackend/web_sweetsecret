@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   // Allows testing the dev server from other devices on the local network
   // (e.g. a phone) without Next.js blocking hot-reload/client assets as
   // cross-origin requests.
-  allowedDevOrigins: ["192.168.56.1"],
+  // *.ts.net: abrir el servidor de desarrollo desde el móvil por Tailscale
+  // (`tailscale serve --bg 3000`, ver COMANDOS.md).
+  allowedDevOrigins: ["192.168.56.1", "**.ts.net"],
   images: {
     // Todas las fotos pasan por el optimizador (/_next/image): el navegador
     // nunca las pide a R2 directamente, solo a nuestro dominio. Así se ven

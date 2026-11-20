@@ -1,5 +1,5 @@
 import "server-only";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const r2 = new S3Client({
   region: "auto",
@@ -10,15 +10,36 @@ const r2 = new S3Client({
   },
 });
 
+const bucket = () => process.env.R2_BUCKET_NAME!;
 const publicBase = () => process.env.R2_PUBLIC_URL!.replace(/\/$/, "");
+
+/** Nombre legible para la clave en R2 a partir del nombre del archivo
+ *  («Vela Lavanda (2).jpg» → «vela-lavanda-2»); así la galería lo enseña. */
+export function photoSlug(fileName: string): string {
+  const slug = fileName
+    .replace(/\.[^.]+$/, "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return slug || "foto";
+}
+
+/** Clave nueva en R2: `carpeta/nombre-xxxxxxxx.ext` (el sufijo evita choques). */
+export function photoKey(folder: string, fileName: string, ext: string): string {
+  return `${folder}/${photoSlug(fileName)}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+}
+
+const EXT: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/avif": "avif" };
 
 /** Sube una imagen a R2 bajo `carpeta/` y devuelve su URL pública. */
 export async function uploadImage(file: File, folder: string): Promise<string> {
-  const ext = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/avif": "avif" }[file.type] ?? "bin";
-  const key = `${folder}/${crypto.randomUUID()}.${ext}`;
+  const key = photoKey(folder, file.name, EXT[file.type] ?? "bin");
   await r2.send(
     new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME!,
+      Bucket: bucket(),
       Key: key,
       Body: Buffer.from(await file.arrayBuffer()),
       ContentType: file.type,
@@ -26,6 +47,35 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
     }),
   );
   return `${publicBase()}/${key}`;
+}
+
+export interface StoredImage {
+  key: string;
+  url: string;
+  size: number;
+  uploadedAt: string;
+}
+
+/** Todas las imágenes bajo esas carpetas de R2. */
+export async function listImages(prefixes: readonly string[]): Promise<StoredImage[]> {
+  const found: StoredImage[] = [];
+  for (const prefix of prefixes) {
+    let token: string | undefined;
+    do {
+      const page = await r2.send(new ListObjectsV2Command({ Bucket: bucket(), Prefix: `${prefix}/`, ContinuationToken: token }));
+      for (const o of page.Contents ?? []) {
+        if (!o.Key || o.Key.endsWith("/")) continue;
+        found.push({
+          key: o.Key,
+          url: `${publicBase()}/${o.Key}`,
+          size: o.Size ?? 0,
+          uploadedAt: (o.LastModified ?? new Date(0)).toISOString(),
+        });
+      }
+      token = page.NextContinuationToken;
+    } while (token);
+  }
+  return found;
 }
 
 export function isR2Url(url: string): boolean {
@@ -36,7 +86,7 @@ export function isR2Url(url: string): boolean {
 export async function deleteImage(url: string): Promise<void> {
   if (!isR2Url(url)) return;
   const key = url.slice(publicBase().length + 1);
-  await r2.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME!, Key: key })).catch((err) => {
+  await r2.send(new DeleteObjectCommand({ Bucket: bucket(), Key: key })).catch((err) => {
     console.error("[r2] no se pudo borrar", key, err);
   });
 }

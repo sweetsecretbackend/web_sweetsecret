@@ -6,7 +6,8 @@ import { isPhotoFolder } from "@/lib/photos";
 // Subida de fotos del modo edición y del panel de administración (solo admin).
 // Va por una ruta y no por una Server Action porque estas limitan el cuerpo a
 // 1 MB. El navegador ya manda la foto reducida (src/lib/upload-photo.ts), así
-// que el tope es de seguridad. `folder`: sitio (por defecto), productos o cajas.
+// que el tope es de seguridad. `folder`: sitio (por defecto), productos, cajas
+// o biblioteca (la galería). La clave en R2 lleva el nombre del archivo.
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ["image/webp", "image/jpeg", "image/png", "image/avif"];
 

@@ -19,8 +19,8 @@ async function isAdmin() {
   return !!session?.user.isAdmin;
 }
 
-// Guarda la foto de una posición del sitio con su encuadre. Solo admin. Si
-// sustituye a otra subida a R2, borra la anterior.
+// Guarda la foto de una posición del sitio con su encuadre. Solo admin. La
+// que había se queda en la galería (no se borra).
 export async function saveSiteImage(key: string, data: SiteImageData): Promise<SaveImageResult> {
   if (!(await isAdmin())) return { ok: false, error: "Solo la administración puede cambiar las fotos." };
   if (!isSlot(key)) return { ok: false, error: "Esa posición de foto no existe." };
@@ -35,28 +35,26 @@ export async function saveSiteImage(key: string, data: SiteImageData): Promise<S
     focalY: clamp(data.focalY, 0, 100, 50),
     zoom: clamp(data.zoom, ZOOM_MIN, ZOOM_MAX, 1),
   };
-  const previous = await db.siteImage.findUnique({ where: { key }, select: { url: true } });
   await db.siteImage.upsert({ where: { key }, create: { key, ...values }, update: values });
-  if (previous && previous.url !== url) await deletePhotoIfUnused(previous.url);
 
   revalidatePath("/", "layout");
   return { ok: true };
 }
 
-// Una foto subida (desde el modo edición o el panel de administración) que al
-// final no se guardó: se borra de R2 si nada la usa.
+// Una subida rota (R2 la tiene, pero la web no consigue abrirla): se borra
+// de R2 si nada la usa. Las subidas buenas se quedan en la galería aunque no
+// se lleguen a guardar.
 export async function discardUpload(url: string): Promise<void> {
   if (!(await isAdmin()) || typeof url !== "string") return;
   await deletePhotoIfUnused(url);
 }
 
-// Quita la foto de una posición (se ve el hueco o el nombre, en el logo).
+// Quita la foto de una posición (se ve el hueco o el nombre, en el logo). La
+// foto sigue en la galería.
 export async function removeSiteImage(key: string): Promise<SaveImageResult> {
   if (!(await isAdmin())) return { ok: false, error: "Solo la administración puede cambiar las fotos." };
   if (!isSlot(key)) return { ok: false, error: "Esa posición de foto no existe." };
-  const previous = await db.siteImage.findUnique({ where: { key }, select: { url: true } });
   await db.siteImage.deleteMany({ where: { key } });
-  if (previous) await deletePhotoIfUnused(previous.url);
   revalidatePath("/", "layout");
   return { ok: true };
 }

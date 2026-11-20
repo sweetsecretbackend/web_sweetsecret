@@ -1,60 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ImagePlus, LoaderCircle, Trash2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { ImagePlus, Images, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { discardUpload } from "@/lib/site-image-actions";
 import { UnreachablePhotoError, uploadPhoto, viaServer } from "@/lib/upload-photo";
+import { PhotoLibraryDialog } from "@/components/fotos/PhotoLibrary";
 import { buttonClass } from "./ui";
 
 // Foto de un producto o una caja: se ve entera, se cambia pulsando o
-// soltándola encima y se quita. La subida va a R2 al momento, pero solo
-// cuenta al guardar el formulario: si se sube otra o se sale sin guardar, la
-// que no llegó a guardarse se borra.
+// soltándola encima, se elige de la galería o se quita. Solo cuenta al
+// guardar el formulario. Lo subido se queda en la galería aunque no se
+// guarde (se puede borrar desde allí).
 export function PhotoField({
   value,
   onChange,
   folder,
-  isSaved,
   aspect = "4 / 5",
   error,
 }: {
   value: string | null;
   onChange: (url: string | null) => void;
   folder: "productos" | "cajas";
-  /** ¿Esta dirección es la que está guardada? (las demás son subidas pendientes). */
-  isSaved: (url: string) => boolean;
   aspect?: string;
   error?: string | null;
 }) {
   const [uploading, setUploading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [gallery, setGallery] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-
-  // Al salir sin guardar, la subida pendiente se borra.
-  const latest = useRef({ value, isSaved });
-  useEffect(() => {
-    latest.current = { value, isSaved };
-  });
-  useEffect(
-    () => () => {
-      const { value: url, isSaved: saved } = latest.current;
-      if (url && !saved(url)) void discardUpload(url);
-    },
-    [],
-  );
-
-  const replace = (next: string | null) => {
-    if (value && !isSaved(value)) void discardUpload(value);
-    onChange(next);
-  };
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setProblem(null);
     setUploading(true);
     try {
-      replace(await uploadPhoto(file, { folder }));
+      onChange(await uploadPhoto(file, { folder }));
     } catch (err) {
       if (err instanceof UnreachablePhotoError) void discardUpload(err.url);
       setProblem(err instanceof Error ? err.message : "No se pudo subir la foto.");
@@ -115,8 +96,12 @@ export function PhotoField({
           <Upload aria-hidden className="size-4" />
           {value ? "Subir otra" : "Subir foto"}
         </button>
+        <button type="button" onClick={() => setGallery(true)} disabled={uploading} className={`${buttonClass.secondary} h-9 px-4 text-[13px]`}>
+          <Images aria-hidden className="size-4" />
+          Galería
+        </button>
         {value && (
-          <button type="button" onClick={() => replace(null)} disabled={uploading} className={buttonClass.ghost}>
+          <button type="button" onClick={() => onChange(null)} disabled={uploading} className={buttonClass.ghost}>
             <Trash2 aria-hidden className="size-4" />
             Quitar
           </button>
@@ -136,6 +121,7 @@ export function PhotoField({
         </p>
       )}
       <p className="text-[12px] leading-relaxed text-tinta-suave">JPG, PNG o WebP. Se reduce sola antes de subirla.</p>
+      {gallery && <PhotoLibraryDialog current={value} onClose={() => setGallery(false)} onPick={(url) => onChange(url)} />}
     </div>
   );
 }

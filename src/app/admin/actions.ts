@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { BOX_TINTS, isHexColor } from "@/lib/catalog";
-import { deletePhotoIfUnused, isValidPhotoUrl } from "@/lib/photos";
+import { isValidPhotoUrl } from "@/lib/photos";
 import type { Prisma } from "@/generated/prisma/client";
 import type { ActionResult, BoxInput, CategoryInput, NamedRow, ProductInput, SaveResult } from "@/lib/admin-types";
 
@@ -101,13 +101,13 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
   };
 
   try {
-    let previousImage: string | null = null;
+    // La foto que se sustituya (o la de un producto borrado) se queda en la
+    // galería: no se borra de R2.
     const id = await db.$transaction(async (tx) => {
       let productId: string;
       if (input.id) {
-        const existing = await tx.product.findUnique({ where: { id: input.id }, select: { imageUrl: true, categoryId: true, order: true } });
+        const existing = await tx.product.findUnique({ where: { id: input.id }, select: { categoryId: true, order: true } });
         if (!existing) throw new NotFound("Ese producto ya no existe.");
-        previousImage = existing.imageUrl;
         // Si cambia de categoría, pasa al final de la nueva.
         const order = existing.categoryId === category.id ? existing.order : await nextProductOrder(tx, category.id);
         await tx.product.update({ where: { id: input.id }, data: { ...data, order } });
@@ -128,7 +128,6 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
       return productId;
     }, TX);
 
-    if (previousImage && previousImage !== imageUrl) await deletePhotoIfUnused(previousImage);
     done();
     return { ok: true, id };
   } catch (err) {
@@ -138,11 +137,11 @@ export async function saveProduct(input: ProductInput): Promise<SaveResult> {
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
   if (!(await isAdmin())) return DENIED;
-  const product = await db.product.findUnique({ where: { id: String(id) }, select: { imageUrl: true } });
+  const product = await db.product.findUnique({ where: { id: String(id) }, select: { id: true } });
   if (!product) return { ok: false, error: "Ese producto ya no existe." };
-  // Los pedidos antiguos guardan su copia (nombre, foto, precio): no se pierden.
+  // Los pedidos antiguos guardan su copia (nombre, foto, precio): no se
+  // pierden. Su foto se queda en la galería.
   await db.product.delete({ where: { id } });
-  await deletePhotoIfUnused(product.imageUrl);
   done();
   return { ok: true };
 }
@@ -298,15 +297,12 @@ export async function saveBox(input: BoxInput): Promise<SaveResult> {
   };
 
   try {
-    let previousImage: string | null = null;
-    // Fotos de opciones que había antes (las que dejen de usarse se borran de R2).
-    const previousOptionPhotos: string[] = [];
+    // Las fotos que se sustituyan se quedan en la galería: no se borran de R2.
     const id = await db.$transaction(async (tx) => {
       let boxId: string;
       if (input.id) {
-        const existing = await tx.boxType.findUnique({ where: { id: input.id }, select: { imageUrl: true } });
+        const existing = await tx.boxType.findUnique({ where: { id: input.id }, select: { id: true } });
         if (!existing) throw new NotFound("Esa caja ya no existe.");
-        previousImage = existing.imageUrl;
         await tx.boxType.update({ where: { id: input.id }, data });
         boxId = input.id;
       } else {
@@ -323,8 +319,7 @@ export async function saveBox(input: BoxInput): Promise<SaveResult> {
 
       // Contenido: se conservan los ids de componentes y opciones que siguen
       // (la cesta guarda la opción elegida por id).
-      const current = await tx.boxComponent.findMany({ where: { boxTypeId: boxId }, include: { options: { select: { id: true, imageUrl: true } } } });
-      for (const c of current) for (const o of c.options) if (o.imageUrl) previousOptionPhotos.push(o.imageUrl);
+      const current = await tx.boxComponent.findMany({ where: { boxTypeId: boxId }, include: { options: { select: { id: true } } } });
       const byId = new Map(current.map((c) => [c.id, c]));
       const keptComponents = components.filter((c) => c.id && byId.has(c.id)).map((c) => c.id!);
       await tx.boxComponent.deleteMany({ where: { boxTypeId: boxId, id: { notIn: keptComponents } } });
@@ -355,8 +350,6 @@ export async function saveBox(input: BoxInput): Promise<SaveResult> {
       return boxId;
     }, TX);
 
-    if (previousImage && previousImage !== imageUrl) await deletePhotoIfUnused(previousImage);
-    for (const url of new Set(previousOptionPhotos)) await deletePhotoIfUnused(url);
     done();
     return { ok: true, id };
   } catch (err) {
@@ -366,14 +359,10 @@ export async function saveBox(input: BoxInput): Promise<SaveResult> {
 
 export async function deleteBox(id: string): Promise<ActionResult> {
   if (!(await isAdmin())) return DENIED;
-  const box = await db.boxType.findUnique({
-    where: { id: String(id) },
-    select: { imageUrl: true, components: { select: { options: { select: { imageUrl: true } } } } },
-  });
+  const box = await db.boxType.findUnique({ where: { id: String(id) }, select: { id: true } });
   if (!box) return { ok: false, error: "Esa caja ya no existe." };
+  // Sus fotos (la de la caja y las de las opciones) se quedan en la galería.
   await db.boxType.delete({ where: { id } });
-  await deletePhotoIfUnused(box.imageUrl);
-  for (const c of box.components) for (const o of c.options) await deletePhotoIfUnused(o.imageUrl);
   done();
   return { ok: true };
 }
