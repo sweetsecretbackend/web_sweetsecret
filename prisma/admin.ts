@@ -8,9 +8,10 @@
 // esto. Si tenías la sesión abierta, sal y vuelve a entrar (o recarga).
 import { config } from "dotenv";
 config({ path: ".env.local" });
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-const db = new PrismaClient();
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 async function main() {
   const [email, flag] = process.argv.slice(2);

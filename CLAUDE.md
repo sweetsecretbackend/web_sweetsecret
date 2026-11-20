@@ -189,10 +189,11 @@ No se hace todo de golpe. Orden previsto:
 
 - **Next.js** (App Router, versión con cambios incompatibles: ver `AGENTS.md` y `node_modules/next/dist/docs/`) — frontend y rutas de API.
 - **Tailwind CSS v4**.
-- **Prisma** sobre Postgres. Cliente generado en `src/generated/prisma` (import: `@/generated/prisma/client`; el generador `prisma-client` no expone `index.ts`).
+- **Prisma** sobre Postgres. Cliente generado en `src/generated/prisma` (import: `@/generated/prisma/client`; el generador `prisma-client` no expone `index.ts`). **Sin motor nativo** (`engineType = "client"`): se conecta con `pg` vía `@prisma/adapter-pg`, así que todo `new PrismaClient(...)` lleva `{ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) }` (`src/lib/db.ts` y los scripts de `prisma/`). Con el motor nativo, Vercel no copiaba `libquery_engine-*.so.node` y en Windows su DLL quedaba bloqueada con el servidor en marcha (EPERM).
 - **Postgres gestionado en Seenode**: base "pelada", sin Auth, Storage ni RLS integrados.
 - **Better Auth** (sesiones), **Resend** (email), **Cloudflare R2** (imágenes, compatible con S3 vía `@aws-sdk/client-s3`; el bucket necesita lectura pública o un dominio para `R2_PUBLIC_URL`), **Stripe** (Checkout + webhooks, modo test).
-- **Seenode**: hosting (no Vercel, cuyo plan gratis prohíbe el uso comercial). Node.js nativo.
+- **Seenode**: hosting de producción previsto (no Vercel, cuyo plan gratis prohíbe el uso comercial). Node.js nativo.
+- **Vista previa para la dueña durante el desarrollo**: Vercel (proyecto `sweetsecret`, https://sweetsecret-delta.vercel.app) + Neon (Postgres, Frankfurt; copia de la base local del 20-11-2026). Se publica sola con cada push a `rediseno-atelier` (rama de producción del proyecto en Vercel). Funciones en `fra1`. Variables: las de `.env.local` con la `DATABASE_URL` del *pooler* de Neon y `BETTER_AUTH_URL` = la URL de Vercel. Es una base distinta de la local: lo que se cambie en una no aparece en la otra.
 
 ## Autorización
 

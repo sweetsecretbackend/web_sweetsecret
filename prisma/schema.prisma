@@ -1,6 +1,10 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider   = "prisma-client"
+  output     = "../src/generated/prisma"
+  // Sin motor nativo (solo JavaScript, conecta con `pg` vía @prisma/adapter-pg,
+  // ver src/lib/db.ts): en Vercel el empaquetado no copiaba el motor
+  // (libquery_engine-*.so.node) y en Windows su DLL quedaba bloqueada (EPERM).
+  engineType = "client"
 }
 
 datasource db {
