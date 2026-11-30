@@ -3,12 +3,9 @@
 import { useEffect } from "react";
 import { useCart } from "@/lib/cart-context";
 
-export function ClearCartOnSuccess() {
+/** Pago confirmado: la cesta se vacía. */
+export function ClearCart() {
   const { clear } = useCart();
-
-  useEffect(() => {
-    clear();
-  }, [clear]);
-
+  useEffect(() => clear(), [clear]);
   return null;
 }

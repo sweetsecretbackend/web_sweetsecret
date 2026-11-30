@@ -19,6 +19,8 @@ export interface PricedLine {
   quantity: number;
   selections: SelectionLabel[];
   backorder: boolean;
+  // Regalo personalizado: sus productos (para descontar su stock al pagar).
+  itemProductIds?: string[];
 }
 
 type PricingResult =
@@ -175,6 +177,7 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
         quantity,
         selections,
         backorder: false,
+        itemProductIds: payload.items.map((i) => i.productId),
       });
     }
   }

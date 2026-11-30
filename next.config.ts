@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   // *.ts.net: abrir el servidor de desarrollo desde el móvil por Tailscale
   // (`tailscale serve --bg 3000`, ver COMANDOS.md).
   allowedDevOrigins: ["192.168.56.1", "**.ts.net"],
+  // La cesta se llamaba /cart (enlaces antiguos).
+  async redirects() {
+    return [{ source: "/cart", destination: "/cesta", permanent: true }];
+  },
   images: {
     // Todas las fotos pasan por el optimizador (/_next/image): el navegador
     // nunca las pide a R2 directamente, solo a nuestro dominio. Así se ven

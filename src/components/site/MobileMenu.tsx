@@ -98,6 +98,11 @@ export function MobileMenu({
           ))}
         </ul>
         <div className="mt-auto grid gap-1 text-[15px]">
+          {isLoggedIn && (
+            <Link href="/pedidos" className="py-2">
+              Mis pedidos
+            </Link>
+          )}
           {isAdmin && (
             <Link href="/admin" className="py-2">
               Administración

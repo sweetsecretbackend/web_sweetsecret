@@ -90,3 +90,15 @@ export async function deleteImage(url: string): Promise<void> {
     console.error("[r2] no se pudo borrar", key, err);
   });
 }
+
+/** URL pública de una clave de R2. */
+export const publicUrl = (key: string) => `${publicBase()}/${key}`;
+
+/** Sube bytes ya preparados a una clave fija (p. ej. las versiones de las
+ *  fotos para los emails, en `email/`, fuera de la galería). */
+export async function uploadBuffer(key: string, body: Buffer, contentType: string): Promise<string> {
+  await r2.send(
+    new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }),
+  );
+  return publicUrl(key);
+}

@@ -76,6 +76,7 @@ export async function SiteFooter() {
             <Link href="/regalos" className="w-fit hover:opacity-60">Regalos</Link>
             <Link href="/regalos/crea" className="w-fit hover:opacity-60">Crea tu regalo</Link>
             <Link href="/login" className="w-fit hover:opacity-60">Entrar o crear cuenta</Link>
+            <Link href="/pedidos" className="w-fit hover:opacity-60">Mis pedidos</Link>
           </nav>
           <div className="grid content-start gap-3 md:gap-[0.9vw]">
             <p className="rotulo mb-1 text-tinta-suave">Síguenos</p>

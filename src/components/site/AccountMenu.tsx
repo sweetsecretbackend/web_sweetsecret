@@ -52,6 +52,9 @@ export function AccountMenu({ isLoggedIn, isAdmin }: { isLoggedIn: boolean; isAd
           open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         }`}
       >
+        <Link role="menuitem" href="/pedidos" onClick={() => setOpen(false)} className="rounded-[10px] px-3 py-2.5 text-[14px] hover:bg-crema">
+          Mis pedidos
+        </Link>
         {isAdmin && (
           <Link role="menuitem" href="/admin" className="rounded-[10px] px-3 py-2.5 text-[14px] hover:bg-crema">
             Administración

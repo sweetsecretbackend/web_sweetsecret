@@ -28,6 +28,10 @@ export function AuthHeading({ title, text }: { title: SiteTextKey; text?: SiteTe
   );
 }
 
+/** Aspecto de los campos de texto (también los desplegables y el de notas de la cesta). */
+export const FIELD_CLASS =
+  "w-full rounded-[12px] border border-cordel/70 bg-papel/50 px-4 text-[16px] transition-[border-color,box-shadow,background-color] duration-200 focus:border-tinta focus:bg-white focus:shadow-[0_0_0_4px_rgb(46_42_34/0.07)] focus-visible:outline-none";
+
 export function Field({
   label,
   name,
@@ -37,24 +41,35 @@ export function Field({
   minLength,
   hint,
   autoFocus,
+  required = true,
+  inputMode,
+  pattern,
+  maxLength,
+  className,
 }: {
   label: string;
   name: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "tel";
   autoComplete?: string;
   defaultValue?: string;
   minLength?: number;
   hint?: string;
   autoFocus?: boolean;
+  required?: boolean;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  pattern?: string;
+  maxLength?: number;
+  className?: string;
 }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
 
   return (
-    <div className="grid gap-2">
+    <div className={`grid content-start gap-2 ${className ?? ""}`}>
       <label htmlFor={id} className="rotulo text-[11px] text-tinta-suave">
         {label}
+        {!required && <span className="normal-case tracking-normal"> (opcional)</span>}
       </label>
       <div className="relative">
         <input
@@ -65,9 +80,12 @@ export function Field({
           defaultValue={defaultValue}
           minLength={minLength}
           autoFocus={autoFocus}
-          required
+          required={required}
+          inputMode={inputMode}
+          pattern={pattern}
+          maxLength={maxLength}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`h-12 w-full rounded-[12px] border border-cordel/70 bg-papel/50 px-4 text-[16px] transition-[border-color,box-shadow,background-color] duration-200 focus:border-tinta focus:bg-white focus:shadow-[0_0_0_4px_rgb(46_42_34/0.07)] focus-visible:outline-none ${
+          className={`${FIELD_CLASS} h-12 ${
             isPassword ? "pr-12" : ""
           }`}
         />
@@ -93,10 +111,10 @@ export function Field({
 }
 
 /** Botón de envío con su estado mientras se procesa. */
-export function Submit({ children, pending: pendingLabel }: { children: React.ReactNode; pending: string }) {
+export function Submit({ children, pending: pendingLabel, disabled }: { children: React.ReactNode; pending: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-live="polite" className="pildora pildora-tinta mt-2 w-full disabled:cursor-wait! disabled:opacity-80!">
+    <button type="submit" disabled={pending || disabled} aria-live="polite" className="pildora pildora-tinta mt-2 w-full disabled:cursor-wait! disabled:opacity-80!">
       <span className="pildora-texto">{pending ? pendingLabel : children}</span>
       <span className="circulo circulo-papel">
         {pending ? (

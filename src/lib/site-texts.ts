@@ -130,6 +130,13 @@ export const SITE_TEXTS = {
     label: "Enlace caducado · frase",
     default: "Este enlace ya no vale: caduca al rato o al usarlo. Pide otro y te llegará al momento.",
   },
+  "cuenta.revisa.titulo": { label: "Confirma tu email · titular", default: "REVISA\n*tu correo*" },
+  "cuenta.confirmado.titulo": { label: "Email confirmado · titular", default: "EMAIL\n*confirmado*" },
+  "cuenta.confirmado.texto": { label: "Email confirmado · frase", default: "Tu cuenta está lista y ya has entrado." },
+  "cuenta.confirmar.caducado": {
+    label: "Confirmar email · enlace caducado",
+    default: "Este enlace de confirmación ya no vale: caduca a las 24 horas. Escribe tu email y te mandamos otro.",
+  },
 } as const satisfies Record<string, TextSlot>;
 
 export type SiteTextKey = keyof typeof SITE_TEXTS;

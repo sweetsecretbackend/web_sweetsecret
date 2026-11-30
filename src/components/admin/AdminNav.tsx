@@ -14,7 +14,7 @@ const LINKS = [
 ];
 
 // Menú del panel: a la izquierda en escritorio, arriba en pantallas estrechas.
-export function AdminNav({ email }: { email: string }) {
+export function AdminNav({ email, newOrders }: { email: string; newOrders: number }) {
   const pathname = usePathname();
   return (
     <aside className="border-b border-cordel/40 bg-crema/60 md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:border-b-0 md:border-r">
@@ -38,6 +38,16 @@ export function AdminNav({ email }: { email: string }) {
             >
               <Icon aria-hidden strokeWidth={1.75} className="size-[18px]" />
               {label}
+              {href === "/admin/pedidos" && newOrders > 0 && (
+                <span
+                  aria-label={`${newOrders} ${newOrders === 1 ? "nuevo" : "nuevos"}`}
+                  className={`cifra ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold ${
+                    active ? "bg-papel text-tinta" : "bg-avellana text-papel"
+                  }`}
+                >
+                  {newOrders}
+                </span>
+              )}
             </Link>
           );
         })}

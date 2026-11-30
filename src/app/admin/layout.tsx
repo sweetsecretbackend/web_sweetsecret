@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { AdminNav } from "@/components/admin/AdminNav";
 
 export const metadata: Metadata = { title: { template: "%s · Admin · Sweet Secret", default: "Admin · Sweet Secret" } };
@@ -16,7 +17,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   return (
     <div className="min-h-dvh bg-papel text-tinta md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <AdminNav email={session.user.email} />
+      <AdminNav email={session.user.email} newOrders={await db.order.count({ where: { status: "paid" } })} />
       <main className="min-w-0 px-6 pb-24 md:px-10">
         <div className="mx-auto max-w-[1200px]">{children}</div>
       </main>

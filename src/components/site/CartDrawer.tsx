@@ -175,7 +175,7 @@ export function CartDrawer() {
                 <span className="cifra">{shipping === 0 ? "Gratis" : formatEuros(shipping)}</span>
               </p>
             </div>
-            <Link href="/cart" onClick={closeCart} className="pildora pildora-tinta w-full">
+            <Link href="/cesta" onClick={closeCart} className="pildora pildora-tinta w-full">
               <span className="pildora-texto">Finalizar compra · <span className="cifra">{formatEuros(total + shipping)}</span></span>
               <span className="circulo circulo-papel">
                 <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />

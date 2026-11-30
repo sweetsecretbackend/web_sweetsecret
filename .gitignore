@@ -54,6 +54,8 @@ next-env.d.ts
 
 # capturas de revisión de impeccable
 /.impeccable/review/
+# guía para la dueña (capturas de cuentas reales)
+/.impeccable/tutorial/
 
 # comandos locales (con credenciales de prueba)
 /COMANDOS.md

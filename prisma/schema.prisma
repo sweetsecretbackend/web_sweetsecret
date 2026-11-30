@@ -249,12 +249,22 @@ model SiteText {
   @@map("site_texts")
 }
 
+// Pedido: lo crea el pago confirmado (webhook de Stripe o la página de vuelta,
+// lo que llegue antes; ver src/lib/orders.ts). Estados en ORDER_STATUSES.
 model Order {
   id                      String   @id @default(uuid())
+  // Número que ve el cliente («SS-0001»), correlativo.
+  number                  Int      @unique @default(autoincrement())
   userId                  String   @map("user_id")
   user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // paid (nuevo) → preparing → shipped → delivered, o cancelled.
   status                  String
+  // Email al que se mandó la confirmación (el de la cuenta al pagar).
+  email                   String?
   total                   Decimal  @db.Decimal(10, 2)
+  // Cuándo se mandó el email de confirmación (vacío = falló; se reenvía desde el admin).
+  confirmationSentAt      DateTime? @map("confirmation_sent_at")
+  updatedAt               DateTime @default(now()) @updatedAt @map("updated_at")
   stripeCheckoutSessionId String?  @unique @map("stripe_checkout_session_id")
   shippingFullName        String?  @map("shipping_full_name")
   shippingPhone           String?  @map("shipping_phone")

@@ -29,6 +29,8 @@ export interface CartItem {
   // desde la cesta se puede volver a ella para preparar otro con otra
   // elección. Las líneas antiguas no lo llevan y no muestran el enlace.
   href?: string;
+  // Lo pone la revisión de /cesta: caja sin stock que se prepara por encargo.
+  backorder?: boolean;
 }
 
 // Desde la cesta, «Otro/Otra con otra elección» estando ya en esa ficha: la
@@ -130,6 +132,19 @@ function clear() {
   writeSnapshot([]);
 }
 
+/** Precios y encargo según el servidor (revisión de /cesta), por id de línea.
+ *  Solo escribe si algo cambia. */
+function syncLines(updates: Record<string, { unitPrice: number; backorder: boolean }>) {
+  let changed = false;
+  const next = cartSnapshot.map((i) => {
+    const u = updates[i.id];
+    if (!u || (u.unitPrice === i.unitPrice && u.backorder === !!i.backorder)) return i;
+    changed = true;
+    return { ...i, unitPrice: u.unitPrice, backorder: u.backorder };
+  });
+  if (changed) writeSnapshot(next);
+}
+
 let drawerOpen = false;
 
 function setDrawerOpen(next: boolean) {
@@ -163,6 +178,7 @@ interface CartContextValue {
   removeItem: typeof removeItem;
   setQuantity: typeof setQuantity;
   clear: typeof clear;
+  syncLines: typeof syncLines;
   itemCount: number;
   total: number;
   isDrawerOpen: boolean;
@@ -198,6 +214,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeItem,
         setQuantity,
         clear,
+        syncLines,
         itemCount,
         total,
         isDrawerOpen,
