@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     try {
       const result = await fulfillCheckout(session.id);
       if (result?.created) await sendOrderEmails(result.orderId);
-      console.log(`[stripe] ${event.type} ${session.id}: ${result ? (result.created ? "pedido creado" : "ya existía") : "sin pagar"}`);
+      console.log(`[stripe] ${event.type} ${session.id}: ${result ? (result.created ? "pedido creado" : "ya existía") : "sin pedido (no pagada o sin cuenta)"}`);
     } catch (err) {
       console.error(`[stripe] Error con la sesión ${session.id}:`, err);
       return new Response("Error al crear el pedido", { status: 500 });

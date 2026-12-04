@@ -54,6 +54,16 @@ export async function fulfillCheckout(sessionId: string): Promise<{ orderId: str
   const meta = session.metadata ?? {};
   const userId = meta.user_id;
   if (!userId) throw new Error(`Sesión ${sessionId} sin user_id`);
+  // Pago de una cuenta que ya no existe (borrada a mano entre el pago y el
+  // aviso de Stripe): no hay a quién darle el pedido. Se avisa en el log y no
+  // se lanza error, para que el webhook conteste 200 y Stripe deje de
+  // reintentar (cada intento fallido gastaría un número de pedido).
+  const owner = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+  if (!owner) {
+    const amount = ((session.amount_total ?? 0) / 100).toFixed(2);
+    console.error(`[pedido] PAGO SIN CUENTA: la sesión ${sessionId} (${amount} €, ${session.customer_details?.email ?? "sin email"}) está cobrada pero su cuenta ya no existe. No se crea pedido: revisa el pago en Stripe y devuélvelo si hace falta.`);
+    return null;
+  }
 
   const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, { expand: ["data.price.product"], limit: 100 });
 
