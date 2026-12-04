@@ -47,14 +47,14 @@ export const SITE_TEXTS = {
     label: "Crea tu regalo · texto",
     default: "Combina productos sueltos y prepara un regalo a tu medida, sin tener que elegir una de nuestras cajas.",
   },
-  "home.crea.paso1.titulo": { label: "Crea tu regalo · paso 1", default: "Elige los productos" },
-  "home.crea.paso1.texto": { label: "Crea tu regalo · paso 1, texto", default: "Velas, joyas y delicias del catálogo, las que quieras." },
-  "home.crea.paso2.titulo": { label: "Crea tu regalo · paso 2", default: "Escoge sus variantes" },
-  "home.crea.paso2.texto": { label: "Crea tu regalo · paso 2, texto", default: "El aroma de la vela, el acabado de la joya…" },
-  "home.crea.paso3.titulo": { label: "Crea tu regalo · paso 3", default: "Añade la presentación" },
+  "home.crea.paso1.titulo": { label: "Portada · Crea tu regalo, paso 1", default: "Llena la caja" },
+  "home.crea.paso1.texto": { label: "Crea tu regalo · paso 1, texto", default: "Una vela, una joya y una delicia: una de cada, las que quieras." },
+  "home.crea.paso2.titulo": { label: "Portada · Crea tu regalo, paso 2", default: "Elige el packaging" },
+  "home.crea.paso2.texto": { label: "Crea tu regalo · paso 2, texto", default: "Estándar, o premium con cierre magnético." },
+  "home.crea.paso3.titulo": { label: "Portada · Crea tu regalo, paso 3", default: "Hazlo tuyo" },
   "home.crea.paso3.texto": {
     label: "Crea tu regalo · paso 3, texto",
-    default: "Caja, papel de seda, cinta y tarjeta, con su precio a la vista.",
+    default: "Una dedicatoria, una foto impresa o un QR con vuestra canción.",
   },
   "home.crea.boton": { label: "Crea tu regalo · botón", default: "EMPIEZA TU REGALO" },
 
@@ -83,9 +83,24 @@ export const SITE_TEXTS = {
   "regalos.crea.titulo": { label: "Regalos · cierre, titular", default: "¿NINGUNA\nES *la tuya?*" },
   "regalos.crea.texto": {
     label: "Regalos · cierre, texto",
-    default: "Elige tú los productos, uno a uno, y te lo preparamos con papel de seda, cinta y tarjeta.",
+    default: "Elige tú las piezas, una a una, y te lo preparamos en su caja, con lazo y relleno.",
   },
   "regalos.crea.boton": { label: "Regalos · cierre, botón", default: "CREA TU REGALO" },
+
+  // ── Crea tu regalo (/regalos/crea) ──
+  "crea.titulo": { label: "Crea tu regalo · titular", default: "CREA\n*tu regalo*" },
+  "crea.texto": {
+    label: "Crea tu regalo · frase",
+    default: "Elige una vela, una joya y una delicia, mételas en su caja y añade, si quieres, una dedicatoria o una foto. Nosotras lo preparamos a mano.",
+  },
+  "crea.paso1.titulo": { label: "Crea tu regalo · paso 1", default: "Llena la caja" },
+  "crea.paso1.texto": { label: "Crea tu regalo · paso 1, texto", default: "Una pieza de cada: vela, joya y delicia. Las que quieras." },
+  "crea.paso2.titulo": { label: "Crea tu regalo · paso 2", default: "Elige el packaging" },
+  "crea.paso2.texto": { label: "Crea tu regalo · paso 2, texto", default: "Estándar, o premium con cierre magnético." },
+  "crea.paso3.titulo": { label: "Crea tu regalo · paso 3", default: "Hazlo tuyo" },
+  "crea.paso3.texto": { label: "Crea tu regalo · paso 3, texto", default: "Una dedicatoria, una foto impresa o un QR con vuestra canción." },
+  "crea.boton": { label: "Crea tu regalo · botón", default: "EMPEZAR MI REGALO" },
+  "crea.burbuja": { label: "Crea tu regalo · etiqueta sobre la foto", default: "Dedicatoria y foto" },
 
   // ── Pie de página ──
   "pie.instagram.titulo": { label: "Pie · tarjeta de Instagram, titular", default: "SÍGUENOS\nEN INSTAGRAM" },

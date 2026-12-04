@@ -48,7 +48,7 @@ async function main() {
     const ready = meta.format === "webp" && Math.max(meta.width ?? 0, meta.height ?? 0) <= 2400;
     const body = ready
       ? fs.readFileSync(file)
-      : await sharp(file).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 84 }).toBuffer();
+      : await sharp(file).rotate().resize({ width: 3840, height: 3840, fit: "inside", withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();
     const key = `biblioteca/${slug(f)}-${crypto.randomUUID().slice(0, 8)}.webp`;
     await r2.send(
       new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: "image/webp", CacheControl: "public, max-age=31536000, immutable" }),

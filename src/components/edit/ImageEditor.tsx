@@ -283,7 +283,7 @@ function ImagePanel({ slot }: { slot: SiteImageKey }) {
     try {
       let url: string;
       try {
-        url = await uploadPhoto(file, { folder: "sitio", maxSide: isLogo ? 1200 : 2400 });
+        url = await uploadPhoto(file, { folder: "sitio", maxSide: isLogo ? 1200 : 3840 });
       } catch (err) {
         // Subida que R2 no sirve: se enlaza en el aviso para probarla.
         if (err instanceof UnreachablePhotoError) setUnreachable(err.url);

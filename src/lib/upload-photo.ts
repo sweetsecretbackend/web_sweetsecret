@@ -53,7 +53,7 @@ export async function shrink(file: File, maxSide: number): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const encode = (type: string) => new Promise<Blob | null>((ok) => canvas.toBlob(ok, type, 0.86));
+  const encode = (type: string) => new Promise<Blob | null>((ok) => canvas.toBlob(ok, type, 0.9));
   // WebP conserva la transparencia (logos) y pesa poco; si el navegador no
   // sabe codificarlo, JPEG.
   const webp = await encode("image/webp");
@@ -73,7 +73,7 @@ export class UnreachablePhotoError extends Error {
 }
 
 /** Reduce, sube y comprueba una foto. Devuelve su dirección. */
-export async function uploadPhoto(file: File, { folder, maxSide = 2400 }: { folder: UploadFolder; maxSide?: number }) {
+export async function uploadPhoto(file: File, { folder, maxSide = 3200 }: { folder: UploadFolder; maxSide?: number }) {
   if (!file.type.startsWith("image/")) throw new Error("Eso no es una foto.");
   const blob = await shrink(file, maxSide);
   const form = new FormData();

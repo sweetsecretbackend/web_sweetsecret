@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import { db } from "@/lib/db";
 import { fulfillCheckout, sendOrderEmails } from "@/lib/orders";
 
 // Webhook de Stripe: un pago confirmado se convierte en pedido
@@ -29,6 +30,10 @@ export async function POST(request: Request) {
       console.error(`[stripe] Error con la sesión ${session.id}:`, err);
       return new Response("Error al crear el pedido", { status: 500 });
     }
+  }
+
+  if (event.type === "checkout.session.expired") {
+    await db.checkoutAttempt.updateMany({ where: { id: event.data.object.id, status: "open" }, data: { status: "expired" } }).catch(() => {});
   }
 
   return Response.json({ received: true });

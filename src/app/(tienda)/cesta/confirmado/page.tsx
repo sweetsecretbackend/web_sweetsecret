@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { fulfillCheckout, sendOrderEmails } from "@/lib/orders";
+import { markCartCleared } from "@/lib/checkout-attempts";
 import { orderNumber } from "@/lib/order-status";
 import { ClearCart } from "@/components/cesta/ClearCart";
 import { OrderAddress, OrderLines, OrderTotals } from "@/components/pedidos/OrderSummary";
@@ -21,13 +22,15 @@ export default async function ConfirmadoPage({ searchParams }: PageProps<"/cesta
   const sessionId = typeof session_id === "string" && session_id.startsWith("cs_") ? session_id : null;
 
   const checkout = sessionId ? await stripe.checkout.sessions.retrieve(sessionId).catch(() => null) : null;
-  if (!checkout || checkout.payment_status !== "paid") return <NotPaid />;
+  if (!checkout || checkout.payment_status !== "paid") return <NotPaid resumeUrl={checkout?.status === "open" ? checkout.url : null} />;
 
   const result = await fulfillCheckout(checkout.id).catch((err) => {
     console.error("[cesta] fulfillCheckout:", err);
     return null;
   });
   if (result?.created) after(() => sendOrderEmails(result.orderId));
+  // Esta página vacía la cesta (ClearCart): ese pago ya no hay que avisarlo en /cesta.
+  if (result) await markCartCleared(checkout.id, result.orderId);
 
   const session = await auth.api.getSession({ headers: await headers() });
   const order = result
@@ -90,7 +93,7 @@ export default async function ConfirmadoPage({ searchParams }: PageProps<"/cesta
   );
 }
 
-function NotPaid() {
+function NotPaid({ resumeUrl }: { resumeUrl: string | null }) {
   return (
     <div className="grid min-h-[70dvh] flex-1 place-items-center bg-crema px-4 py-20 text-center">
       <div className="grid max-w-[560px] justify-items-center gap-7">
@@ -99,15 +102,26 @@ function NotPaid() {
           <span className="cursiva block">el pago</span>
         </h1>
         <p className="text-[16px] leading-relaxed">
-          No hemos podido confirmar ningún pago con este enlace. Si se te ha cobrado, te llegará la confirmación por email; si no, tu cesta
-          sigue guardada.
+          {resumeUrl
+            ? "Este pago aún no se ha completado. Puedes terminarlo ahora o volver a tu cesta, que sigue guardada."
+            : "No hemos podido confirmar ningún pago con este enlace. Si se te ha cobrado, verás el pedido en «Mis pedidos» y te llegará la confirmación por email; si no, tu cesta sigue guardada."}
         </p>
-        <Link href="/cesta" className="pildora pildora-tinta min-w-64">
-          <span className="pildora-texto">Volver a la cesta</span>
-          <span className="circulo circulo-papel">
-            <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
-          </span>
-        </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          {resumeUrl && (
+            <a href={resumeUrl} className="pildora pildora-tinta min-w-64">
+              <span className="pildora-texto">Terminar el pago</span>
+              <span className="circulo circulo-papel">
+                <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+              </span>
+            </a>
+          )}
+          <Link href="/cesta" className={`pildora min-w-64 ${resumeUrl ? "pildora-papel border border-tinta/80" : "pildora-tinta"}`}>
+            <span className="pildora-texto">Volver a la cesta</span>
+            <span className={`circulo ${resumeUrl ? "circulo-tinta" : "circulo-papel"}`}>
+              <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+            </span>
+          </Link>
+        </div>
       </div>
     </div>
   );

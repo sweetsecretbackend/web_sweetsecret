@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Gift, Search } from "lucide-react";
+import { ChevronDown, Download, Gift, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatEuros } from "@/lib/format";
 import { ORDER_STATUSES, isOrderStatus, orderNumber, statusLabel } from "@/lib/order-status";
@@ -48,6 +48,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     db.order.count(),
   ]);
   const countOf = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
+  // Fotos de regalo para imprimir (almacén privado; se descargan desde aquí).
+  const photos = await db.giftPhoto.findMany({ where: { orderId: { in: orders.map((o) => o.id) } }, orderBy: { createdAt: "asc" } });
 
   const tabHref = (s: string | null) => {
     const p = new URLSearchParams();
@@ -147,8 +149,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                             {item.backorder && <span className="ml-2 text-[12px] font-medium text-tinta-suave">· por encargo</span>}
                           </p>
                           {selections(item.selections).map((s, k) => (
-                            <p key={k} className="text-[13px] text-tinta-suave">
-                              {s.label}: <span className="text-tinta">{s.value}</span>
+                            <p key={k} className={`text-[13px] text-tinta-suave ${s.label === "Dedicatoria" ? "whitespace-pre-line" : ""}`}>
+                              {s.label}: <span className="text-tinta">{s.label === "Dedicatoria" ? `«${s.value}»` : s.value}</span>
                             </p>
                           ))}
                         </div>
@@ -159,6 +161,29 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                       </li>
                     ))}
                   </ul>
+                  {photos.some((ph) => ph.orderId === order.id) && (
+                    <div className="grid gap-2 rounded-[10px] bg-crema px-3.5 py-3 text-[14px]">
+                      <p className="font-medium">Fotos para imprimir</p>
+                      {photos
+                        .filter((ph) => ph.orderId === order.id)
+                        .map((ph, k) => (
+                          <a
+                            key={ph.id}
+                            href={`/api/admin/regalo-foto/${ph.id}`}
+                            className="flex items-center justify-between gap-3 rounded-[8px] bg-white px-3 py-2 hover:bg-papel"
+                          >
+                            <span className="flex items-center gap-2">
+                              <Download aria-hidden className="size-4" />
+                              Descargar foto {k + 1}
+                            </span>
+                            <span className="cifra text-[12px] text-tinta-suave">
+                              {ph.width && ph.height ? `${ph.width}×${ph.height} px · ` : ""}
+                              {ph.size >= 1024 * 1024 ? `${(ph.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(ph.size / 1024))} KB`}
+                            </span>
+                          </a>
+                        ))}
+                    </div>
+                  )}
                   <dl className="grid gap-1 border-t border-cordel/30 pt-3 text-[14px]">
                     <div className="flex justify-between text-tinta-suave">
                       <dt>Envío</dt>

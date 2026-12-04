@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/cart", destination: "/cesta", permanent: true }];
   },
   images: {
+    // 90: las fotos del sitio (fondos a pantalla completa), que a 75 se
+    // notaban blandas; 75 para el resto (tarjetas, miniaturas).
+    qualities: [75, 90],
     // Todas las fotos pasan por el optimizador (/_next/image): el navegador
     // nunca las pide a R2 directamente, solo a nuestro dominio. Así se ven
     // aunque el acceso a Cloudflare esté cortado en la red del visitante

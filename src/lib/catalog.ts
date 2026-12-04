@@ -44,7 +44,7 @@ export const SITE_IMAGE_SLOTS = {
   "home.productos": { label: "Portada · qué encontrarás: Productos", aspect: "3 / 4" },
   "home.regalos": { label: "Portada · qué encontrarás: Regalos", aspect: "3 / 4" },
   "home.cajas": { label: "Portada · nuestras cajas (foto grande)", aspect: "4 / 5" },
-  "home.crea": { label: "Portada · crea tu regalo (la caja)", aspect: "1 / 1" },
+  "home.crea": { label: "Crea tu regalo · la caja (portada y constructor)", aspect: "1 / 1" },
   // Regalos
   "regalos.intro": { label: "Regalos · foto de la entrada", aspect: "3 / 4" },
   "regalos.crea": { label: "Regalos · crea tu regalo (al final)", aspect: "4 / 5" },

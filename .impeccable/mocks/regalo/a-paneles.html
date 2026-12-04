@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A · Paneles</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  .panel { position: relative; min-height: calc(100vh - 80px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; overflow-x: clip; background: var(--fondo); transition: background-color .6s var(--ease); }
+  .ruta { display: flex; gap: 28px; padding-top: 28px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgb(46 42 34 / .45); }
+  .ruta span { display: flex; align-items: center; gap: 8px; }
+  .ruta .hecho { color: var(--tinta); }
+  .ruta .actual { color: var(--tinta); }
+  .ruta .actual::after { content: ""; display: block; width: 24px; height: 1px; background: var(--tinta); }
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 5vw; align-items: center; padding-block: 32px; }
+  .num { font-family: "Brygada 1918"; font-style: italic; font-size: clamp(90px, 11vw, 170px); line-height: .8; color: rgb(46 42 34 / .12); }
+  .cuerpo h2 { font-size: clamp(48px, 6.4vw, 104px); margin-top: -0.25em; }
+  .cuerpo h2 .cursiva { display: block; }
+  .cuerpo p { max-width: 380px; margin-top: 22px; color: rgb(46 42 34 / .75); font-size: 17px; }
+  .saltar { display: inline-flex; margin-top: 26px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; color: rgb(46 42 34 / .7); }
+  .pista { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 22px; align-items: start; }
+  .flechas { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .flechas span { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: var(--papel); }
+  /* Bandeja: la caja que se va llenando */
+  .bandeja { position: sticky; bottom: 16px; margin: 0 var(--margen) 16px; display: grid; grid-template-columns: auto 1fr auto auto; gap: 22px; align-items: center; padding: 12px 12px 12px 18px; border-radius: 99px; background: var(--tinta); color: var(--papel); box-shadow: 0 24px 50px -24px rgb(30 20 10 / .6); }
+  .huecos { display: flex; gap: 8px; }
+  .hueco { width: 46px; height: 46px; border-radius: 50%; border: 1px dashed rgb(251 247 240 / .35); display: grid; place-items: center; color: rgb(251 247 240 / .45); background: center / 70% no-repeat; }
+  .hueco.lleno { border: 0; background-color: var(--papel); }
+  .hueco.actual { border-style: solid; border-color: var(--papel); color: var(--papel); }
+  .bandeja .resumen { font-size: 13px; color: rgb(251 247 240 / .7); }
+  .bandeja .total { font-size: 20px; font-weight: 500; color: var(--papel); }
+  .bandeja .atras { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgb(251 247 240 / .3); }
+  .bandeja .pildora { height: 48px; min-width: 210px; }
+  .opciones { display: grid; gap: 12px; }
+  .etiqueta-paso { position: absolute; top: 28px; right: var(--margen); }
+  @media (max-width: 767px) {
+    .panel { min-height: auto; }
+    .ruta { gap: 16px; overflow: hidden; white-space: nowrap; padding-top: 20px; font-size: 10.5px; }
+    .cuerpo { grid-template-columns: 1fr; gap: 22px; padding-block: 18px 24px; }
+    .num { font-size: 72px; }
+    .cuerpo p { font-size: 15px; margin-top: 12px; }
+    .saltar { margin-top: 14px; }
+    .pista { grid-auto-columns: 68%; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen); padding-bottom: 30px; }
+    .pista > * { scroll-snap-align: start; }
+    .flechas { display: none; }
+    .bandeja { grid-template-columns: 1fr auto auto; gap: 10px; padding: 8px 8px 8px 14px; bottom: 10px; margin: 0 10px 10px; }
+    .bandeja .huecos { display: none; }
+    .hueco { width: 34px; height: 34px; }
+    .bandeja .pildora { min-width: 0; padding-left: 18px; }
+    .bandeja .resumen { display: none; }
+    .bandeja .total { font-size: 18px; white-space: nowrap; }
+    .bandeja .atras { width: 42px; height: 42px; }
+    .bandeja .pildora { height: 44px; font-size: 11px; gap: 8px; }
+    .bandeja .pildora span:first-child { white-space: nowrap; }
+    .pista { grid-auto-columns: 60%; }
+  }
+</style>
+</head>
+<body>
+<script src="comun.js"></script>
+<script src="datos.js"></script>
+<main id="constructor"></main>
+<script>
+  const pasos = ["Vela", "Joya", "Delicia", "Packaging", "Detalles"];
+  const ruta = (i) => `<div class="ruta cont">${pasos.map((p, k) => `<span class="${k < i ? "hecho" : k === i ? "actual" : ""}">${k < i ? ico("check", 13) : ""}${p}</span>`).join("")}</div>`;
+  const bandeja = ({ llenos, actual, total, n, boton = "Siguiente: " }) => `
+    <div class="bandeja">
+      <div class="huecos">${["vela", "joya", "dulce", "caja", "pluma"].map((h, k) => llenos[k] ? `<span class="hueco lleno" style="background-image:url(${R2}${llenos[k]})"></span>` : `<span class="hueco ${k === actual ? "actual" : ""}">${ico(h, 18)}</span>`).join("")}</div>
+      <div><div class="total cifra">${eur(total)}</div><div class="resumen">${n} en tu caja · packaging estándar incluido</div></div>
+      <span class="atras">${ico("atras")}</span>
+      <span class="pildora papel" style="border:0"><span>${boton}</span><span class="circulo tinta">${ico("flecha")}</span></span>
+    </div>`;
+  const panel = (fondo, i, cuerpo, bandejaHtml) => `<section class="panel" style="--fondo:${fondo}">${ruta(i)}<div class="cuerpo cont">${cuerpo}</div>${bandejaHtml}</section>`;
+
+  document.getElementById("constructor").innerHTML =
+    // Paso 2: joya (la vela ya está)
+    panel("var(--joyas)", 1, `
+      <div><div class="num">02</div><h2 class="titular">Una<span class="cursiva">joya</span></h2>
+        <p>Algo que se quede. Elige una, y su acabado si tiene varios.</p>
+        <a class="saltar">Seguir sin joya</a></div>
+      <div><div class="pista">${card(P.joyas[0], { elegido: true, variante: "Dorado", tinte: "rgb(90 80 130 / .45)" })}${card(P.joyas[1], { tinte: "rgb(90 80 130 / .45)" })}${card(P.joyas[2], { tinte: "rgb(90 80 130 / .45)" })}</div>
+        <div class="flechas"><span>${ico("atras")}</span><span>${ico("flecha")}</span></div></div>`,
+      bandeja({ llenos: ["vela1-54041131.webp", "joya1-3487fda5.webp"], actual: 2, total: 52.9, n: "2 piezas", boton: "Siguiente: delicia" })) +
+    // Paso 3: delicias, sin stock
+    panel("var(--delicias)", 2, `
+      <div><div class="num">03</div><h2 class="titular">Una<span class="cursiva">delicia</span></h2>
+        <p>El toque dulce del regalo.</p></div>
+      <div><div class="aviso" style="margin-bottom:22px">${ico("info", 18)}<span><b>Ahora mismo no nos quedan delicias.</b> Puedes seguir sin ella; tu caja llevará la vela y la joya.</span></div>
+        <div class="pista" style="grid-auto-columns:minmax(230px,300px)">${card(P.delicias[0])}</div></div>`,
+      bandeja({ llenos: ["vela1-54041131.webp", "joya1-3487fda5.webp"], actual: 2, total: 52.9, n: "2 piezas", boton: "Seguir sin delicia" })) +
+    // Paso 4-5: packaging y detalles
+    panel("var(--kraft)", 4, `
+      <div><div class="num">05</div><h2 class="titular">Hazlo<span class="cursiva">tuyo</span></h2>
+        <p>Todo opcional. Puedes añadir una cosa, varias o ninguna.</p></div>
+      <div class="opciones">
+        <div class="opcion on"><span class="check">${ico("check", 13)}</span><span><b>Dedicatoria</b><small>La escribimos a mano en una tarjeta.</small></span><span class="cifra">+ 2,00 €</span></div>
+        <textarea class="campo">Feliz cumpleaños, Ana. Para que te cuides un poquito más. ♡</textarea>
+        <div class="opcion"><span class="check"></span><span><b>Foto impresa</b><small>Súbela y la imprimimos para tu caja.</small></span><span class="cifra">+ 3,00 €</span></div>
+        <div class="opcion off"><span class="check"></span><span><b>QR con vuestra canción</b><small>Próximamente</small></span><span></span></div>
+      </div>`,
+      bandeja({ llenos: ["vela1-54041131.webp", "joya1-3487fda5.webp", null, "caja1-efcd52c1.webp", null], actual: 4, total: 59.9, n: "2 piezas", boton: "Añadir a la cesta" }));
+</script>
+</body>
+</html>

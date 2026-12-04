@@ -48,6 +48,10 @@
   /* Margen lateral de la página (lo usan .contenedor y lo que se alinea con él). */
   :root { --margen: 16px; }
   @media (min-width: 768px) { :root { --margen: max(40px, 4.65vw); } }
+  /* «vw que respeta el alto»: 1vw en pantallas 16:10 o más altas; en las
+     apaisadas (16:9, portátiles de 720 px…) se queda en 1,6 % del alto, así
+     cada sección de la portada y el pie caben casi enteros en la pantalla. */
+  :root { --fit: min(1vw, 1.6svh); }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -125,7 +125,7 @@ export function QueEncontraras({ productos, regalos }: { productos: Side; regalo
   ] satisfies { title: SiteTextKey; href: string; cta: string }[];
 
   return (
-    <section ref={root} aria-labelledby="que-encontraras" className="relative overflow-hidden py-24 md:py-36">
+    <section ref={root} aria-labelledby="que-encontraras" className="relative overflow-hidden py-24 md:py-[clamp(48px,8svh,144px)]">
       <svg
         aria-hidden
         viewBox="0 0 1440 600"
@@ -147,7 +147,7 @@ export function QueEncontraras({ productos, regalos }: { productos: Side; regalo
           <p data-reveal className="pastilla">
             <Txt k="home.encontraras.etiqueta" />
           </p>
-          <h2 id="que-encontraras" data-split className="titular mt-6 text-[clamp(44px,8vw,120px)]">
+          <h2 id="que-encontraras" data-split className="titular mt-6 text-[clamp(44px,min(8vw,11svh),120px)]">
             <Txt k="home.encontraras.titulo" />
           </h2>
         </div>
@@ -156,7 +156,7 @@ export function QueEncontraras({ productos, regalos }: { productos: Side; regalo
             fin en pantallas grandes y las tarjetitas no rozan el borde. */}
         <div
           data-doors
-          className="mx-auto mt-14 grid grid-cols-2 items-start gap-x-3 gap-y-12 md:mt-24 md:max-w-[min(1320px,80vw)] md:grid-cols-[1fr_minmax(0,320px)_1fr] md:items-center md:gap-x-12 lg:gap-x-20"
+          className="mx-auto mt-14 grid grid-cols-2 items-start gap-x-3 gap-y-12 md:mt-[clamp(32px,5svh,96px)] md:max-w-[min(1320px,80vw)] md:grid-cols-[1fr_minmax(0,320px)_1fr] md:items-center md:gap-x-12 lg:gap-x-20"
         >
           <div data-reveal className="order-first col-span-2 mx-auto grid max-w-[36ch] gap-4 text-center md:order-none md:col-span-1 md:row-start-1 md:col-start-2">
             <p className="text-[17px] leading-relaxed md:text-[19px]">
@@ -187,7 +187,7 @@ export function QueEncontraras({ productos, regalos }: { productos: Side; regalo
               className={`group relative grid gap-4 md:row-start-1 md:gap-6 ${i === 0 ? "md:col-start-1" : "md:col-start-3"}`}
             >
               <div className="relative">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-tarjeta)] bg-kraft">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-[var(--radius-tarjeta)] bg-kraft md:max-h-[46svh]">
                   <div data-door-img className="absolute inset-0 transition-transform duration-1000 ease-[var(--ease-salida)]">
                     <SiteImg
                       k={side.slot}

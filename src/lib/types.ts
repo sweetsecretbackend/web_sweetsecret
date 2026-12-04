@@ -86,11 +86,19 @@ export type CartLinePayload =
       kind: "box";
       boxTypeId: string;
       choices: { componentId: string; optionId: string }[];
+      // Solo cajas personalizables (Love & Chill): extras opcionales.
+      dedication?: string;
+      photoId?: string;
     }
   | {
       kind: "custom";
+      // Como mucho uno de cada categoría.
       items: { productId: string; variantId: string | null }[];
+      // El packaging (siempre uno).
       presentationId: string;
+      dedication?: string;
+      // Foto subida para imprimir (GiftPhoto).
+      photoId?: string;
     };
 
 // Línea de texto que se muestra en la cesta y se guarda en el pedido.

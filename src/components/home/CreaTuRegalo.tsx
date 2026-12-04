@@ -66,14 +66,14 @@ export function CreaTuRegalo({ products }: { products: Piece[] }) {
   );
 
   return (
-    <section ref={root} id="crea" aria-labelledby="crea-tu-regalo" className="overflow-hidden pb-20 pt-20 md:pb-24 md:pt-28">
+    <section ref={root} id="crea" aria-labelledby="crea-tu-regalo" className="overflow-hidden pb-20 pt-20 md:pb-[clamp(48px,7svh,96px)] md:pt-[clamp(48px,8svh,112px)]">
       <div className="contenedor grid items-center gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
         {/* En móvil, el escenario (la caja y los productos) va justo después del titular. */}
         <div className="contents md:grid md:justify-items-start md:gap-7">
           <p data-reveal className="pastilla justify-self-start max-md:order-1">
             <Txt k="home.crea.etiqueta" />
           </p>
-          <h2 id="crea-tu-regalo" data-split className="titular text-[clamp(44px,7vw,104px)] max-md:order-1">
+          <h2 id="crea-tu-regalo" data-split className="titular text-[clamp(44px,min(7vw,10svh),104px)] max-md:order-1">
             <Txt k="home.crea.titulo" />
           </h2>
           <p data-reveal className="max-w-[40ch] text-[16px] leading-relaxed text-tinta-suave max-md:order-3 md:text-[17px]">
@@ -107,7 +107,7 @@ export function CreaTuRegalo({ products }: { products: Piece[] }) {
         </div>
 
         {/* En móvil, más estrecho: los productos de los lados sobresalen un 5,5 % del escenario y, a todo el ancho, rozaban el borde de la pantalla. */}
-        <div data-stage className="relative mx-auto aspect-square w-full max-w-[640px] max-md:order-2 max-md:my-4 max-md:w-[84%]">
+        <div data-stage className="relative mx-auto aspect-square w-full max-w-[min(640px,74svh)] max-md:order-2 max-md:my-4 max-md:w-[84%]">
           <div
             data-box
             className="absolute left-1/2 top-1/2 aspect-square w-[54%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[var(--radius-tarjeta)] bg-kraft shadow-[0_30px_60px_-30px_rgb(60_40_10/0.45)]"

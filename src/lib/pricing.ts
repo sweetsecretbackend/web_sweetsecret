@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { getGiftExtras } from "@/lib/gift-server";
+import { cleanDedication } from "@/lib/gift";
 import type { CartLinePayload, SelectionLabel } from "@/lib/types";
 
 // Línea tal y como llega del cliente: qué quiere y cuántas veces. Nada de
@@ -21,6 +23,10 @@ export interface PricedLine {
   backorder: boolean;
   // Regalo personalizado: sus productos (para descontar su stock al pagar).
   itemProductIds?: string[];
+  // Personalización (regalo personalizado o caja personalizable). Viajan
+  // aparte en la metadata de Stripe (la dedicatoria no se puede recortar).
+  dedication?: string;
+  photoId?: string;
 }
 
 type PricingResult =
@@ -28,9 +34,13 @@ type PricingResult =
   | { ok: false; message: string };
 
 const MAX_QUANTITY = 99;
+// Un regalo personalizado lleva como mucho una pieza por categoría; esto es
+// solo un tope de seguridad.
 const MAX_CUSTOM_ITEMS = 20;
 
-export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResult> {
+/** `userId`: quien compra (una foto subida solo vale para quien la subió).
+ *  Sin él (revisión de la cesta sin sesión) no se comprueba la dueña. */
+export async function priceCartLines(lines: CheckoutLine[], userId?: string | null): Promise<PricingResult> {
   const fail = (message: string): PricingResult => ({ ok: false, message });
 
   for (const line of lines) {
@@ -46,7 +56,7 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
         line.payload.items.length === 0 ||
         line.payload.items.length > MAX_CUSTOM_ITEMS)
     ) {
-      return fail("Tu regalo personalizado necesita entre 1 y 20 productos.");
+      return fail("Tu regalo personalizado necesita al menos un producto.");
     }
   }
 
@@ -54,7 +64,11 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
   const productIds = new Set<string>();
   const boxIds = new Set<string>();
   const presentationIds = new Set<string>();
+  const photoIds = new Set<string>();
   for (const { payload } of lines) {
+    if ((payload.kind === "custom" || payload.kind === "box") && typeof payload.photoId === "string" && payload.photoId) {
+      photoIds.add(payload.photoId);
+    }
     if (payload.kind === "product") productIds.add(payload.productId);
     if (payload.kind === "box") boxIds.add(payload.boxTypeId);
     if (payload.kind === "custom") {
@@ -63,14 +77,46 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
     }
   }
 
-  const [products, boxes, presentations] = await Promise.all([
-    db.product.findMany({ where: { id: { in: [...productIds] } }, include: { variants: true } }),
+  const [products, boxes, presentations, extras, photos] = await Promise.all([
+    db.product.findMany({
+      where: { id: { in: [...productIds] } },
+      include: { variants: true, category: { select: { id: true, name: true } } },
+    }),
     db.boxType.findMany({
       where: { id: { in: [...boxIds] } },
       include: { components: { include: { options: true } } },
     }),
     db.giftPresentation.findMany({ where: { id: { in: [...presentationIds] } } }),
+    getGiftExtras(),
+    photoIds.size ? db.giftPhoto.findMany({ where: { id: { in: [...photoIds] } } }) : Promise.resolve([]),
   ]);
+
+  // Dedicatoria y foto (regalo personalizado y cajas personalizables): cada
+  // extra suma su precio (lo pone la admin) y tiene que estar disponible.
+  type Personal = { price: number; selections: SelectionLabel[]; dedication?: string; photoId?: string };
+  const personalize = (payload: { dedication?: unknown; photoId?: unknown }): Personal | { error: string } => {
+    const out: Personal = { price: 0, selections: [] };
+    const dedication = cleanDedication(payload.dedication);
+    if (dedication) {
+      const extra = extras.find((e) => e.key === "dedicatoria")!;
+      if (!extra.enabled) return { error: "La dedicatoria ya no está disponible. Quítala para seguir." };
+      out.price += extra.price;
+      out.dedication = dedication;
+      out.selections.push({ label: "Dedicatoria", value: dedication });
+    }
+    if (typeof payload.photoId === "string" && payload.photoId) {
+      const extra = extras.find((e) => e.key === "foto")!;
+      if (!extra.enabled) return { error: "La foto impresa ya no está disponible. Quítala para seguir." };
+      const photo = photos.find((p) => p.id === payload.photoId);
+      if (!photo || photo.orderId || (userId && photo.userId !== userId)) {
+        return { error: "No encontramos la foto de tu regalo. Vuelve a subirla." };
+      }
+      out.price += extra.price;
+      out.photoId = photo.id;
+      out.selections.push({ label: "Foto", value: "Foto para imprimir" });
+    }
+    return out;
+  };
 
   // Stock: los productos se descuentan sumando todas las líneas (sueltos y
   // dentro de regalos personalizados); las cajas, por su propio stock.
@@ -135,6 +181,17 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
         return fail(`El contenido de ${box.name} ha cambiado. Vuelve a configurarla.`);
       }
 
+      let extraPrice = 0;
+      let personal: { dedication?: string; photoId?: string } = {};
+      if (payload.dedication || payload.photoId) {
+        if (!box.personalizationEnabled) return fail(`«${box.name}» no se puede personalizar.`);
+        const p = personalize(payload);
+        if ("error" in p) return fail(p.error);
+        extraPrice = p.price;
+        selections.push(...p.selections);
+        personal = { dedication: p.dedication, photoId: p.photoId };
+      }
+
       addDemand(boxDemand, box.id, quantity);
       priced.push({
         kind: "BOX",
@@ -142,10 +199,11 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
         boxTypeId: box.id,
         name: box.name,
         imageUrl: box.imageUrl,
-        unitPrice: Number(box.price),
+        unitPrice: Number(box.price) + extraPrice,
         quantity,
         selections,
         backorder: false, // se decide abajo, con la demanda total
+        ...personal,
       });
     }
 
@@ -156,28 +214,42 @@ export async function priceCartLines(lines: CheckoutLine[]): Promise<PricingResu
       }
       let unitPrice = Number(presentation.price);
       const selections: SelectionLabel[] = [];
+      const categoriesUsed = new Set<string>();
+      let firstImage: string | null = null;
       for (const item of payload.items) {
         const r = resolveProduct(item.productId, item.variantId);
         if ("error" in r) return fail(r.error!);
+        // Como mucho una pieza de cada categoría.
+        if (categoriesUsed.has(r.product.category.id)) {
+          return fail(`Tu regalo solo puede llevar una pieza de ${r.product.category.name}.`);
+        }
+        categoriesUsed.add(r.product.category.id);
         addDemand(productDemand, r.product.id, quantity);
         unitPrice += Number(r.product.price);
+        firstImage ??= r.product.imageUrl;
         selections.push({
-          label: "Producto",
+          label: r.product.category.name,
           value: r.variantName ? `${r.product.name} (${r.variantName})` : r.product.name,
         });
       }
-      selections.push({ label: "Presentación", value: presentation.name });
+      selections.push({ label: "Packaging", value: presentation.name });
+      const p = personalize(payload);
+      if ("error" in p) return fail(p.error);
+      unitPrice += p.price;
+      selections.push(...p.selections);
       priced.push({
         kind: "CUSTOM_GIFT",
         productId: null,
         boxTypeId: null,
-        name: "Regalo personalizado",
-        imageUrl: presentation.imageUrl,
+        name: "Tu regalo personalizado",
+        imageUrl: firstImage ?? presentation.imageUrl,
         unitPrice,
         quantity,
         selections,
         backorder: false,
         itemProductIds: payload.items.map((i) => i.productId),
+        dedication: p.dedication,
+        photoId: p.photoId,
       });
     }
   }

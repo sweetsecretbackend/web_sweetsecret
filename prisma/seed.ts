@@ -88,6 +88,22 @@ async function main() {
     });
     console.log(`✓ ${box.name} creada (${box.components.length} componentes)`);
   }
+
+  // Packaging de «Crea tu regalo» (decisión de la dueña, 30-11-2026): los dos
+  // con relleno y caja con lazo; el premium, con cierre magnético. El precio
+  // es lo que se suma a los productos (el estándar, por definir: 0). Si ya
+  // hay packaging, no se toca (lo gestiona la admin en /admin/regalos).
+  if ((await db.giftPresentation.count()) === 0) {
+    await db.giftPresentation.createMany({
+      data: [
+        { name: "Estándar", description: "Caja con lazo y relleno.", price: 0, order: 0 },
+        { name: "Premium", description: "Caja rígida con cierre magnético, lazo y relleno.", price: 5, order: 1 },
+      ],
+    });
+    console.log("✓ Packaging Estándar y Premium creados");
+  } else {
+    console.log("· Packaging: ya existe, no se toca");
+  }
 }
 
 main()

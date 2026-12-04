@@ -1,0 +1,99 @@
+@import url("https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400;0,500;1,400;1,500&family=Work+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --papel: #fbf7f0; --crema: #f3ebdf; --kraft: #e6d4b9; --seda: #efe5d6;
+  --tinta: #2e2a22; --suave: #6b6151; --cordel: #b9a582; --avellana: #9b8667;
+  --velas: #dcc19e; --joyas: #c9c4da; --delicias: #e6bcb6;
+  --margen: 16px; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --r2: "https://pub-cf8e96c456a14ef3a07ff7378f7409ed.r2.dev/";
+}
+@media (min-width: 768px) { :root { --margen: max(40px, 4.65vw); } }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-font-smoothing: antialiased; }
+body { background: var(--papel); color: var(--tinta); font: 400 16px/1.55 "Work Sans", system-ui, sans-serif; }
+::selection { background: var(--kraft); color: var(--tinta); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.cont { padding-inline: var(--margen); }
+.titular { font-family: "Work Sans"; font-weight: 500; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.92; }
+.cursiva { font-family: "Brygada 1918", Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }
+.rotulo { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--suave); }
+.pastilla { display: inline-flex; align-items: center; gap: 6px; border: 1px solid currentColor; border-radius: 99px; padding: 3px 11px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.cifra { font-variant-numeric: tabular-nums; }
+.pildora { display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 6px 0 26px; border-radius: 99px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.pildora > span:first-child { flex: 1; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.pildora.tinta { background: var(--tinta); color: var(--papel); }
+.pildora.avellana { background: var(--avellana); color: var(--papel); }
+.pildora.papel { background: var(--papel); color: var(--tinta); border: 1px solid rgb(46 42 34 / .8); }
+.circulo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; flex: none; }
+.circulo.papel { background: var(--papel); color: var(--tinta); }
+.circulo.tinta { background: var(--tinta); color: var(--papel); }
+.ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cabecera (réplica) */
+.cab { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 80px; padding-inline: var(--margen); background: rgb(251 247 240 / .92); backdrop-filter: blur(10px); }
+.cab .logo { height: 50px; width: 160px; object-fit: contain; object-position: left center; }
+.cab nav { display: flex; gap: 36px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+.cab nav b { font-weight: 500; border-bottom: 1px solid; }
+.cab .pill { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 6px; border-radius: 99px; background: var(--tinta); color: var(--papel); }
+.cab .pill span { display: grid; place-items: center; width: 30px; height: 30px; }
+@media (max-width: 767px) { .cab { height: 64px; } .cab nav { display: none; } .cab .logo { height: 40px; width: 120px; } }
+
+/* Presentación (común a las tres) */
+.intro { background: var(--crema); padding-block: 56px 72px; overflow: hidden; }
+.intro .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; }
+.intro h1 { font-size: clamp(52px, 8vw, 128px); }
+.intro h1 .cursiva { display: block; font-size: 1.08em; }
+.intro p.lead { max-width: 440px; margin-top: 26px; font-size: 18px; color: var(--suave); }
+.intro .pasos { display: grid; margin-top: 32px; max-width: 460px; border-top: 1px solid rgb(46 42 34 / .15); }
+.intro .pasos div { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgb(46 42 34 / .15); }
+.intro .pasos svg { margin-top: 3px; }
+.intro .pasos b { display: block; font-weight: 500; }
+.intro .pasos small { font-size: 14px; color: var(--suave); }
+.intro .cta { margin-top: 34px; min-width: 300px; }
+.escena { position: relative; aspect-ratio: 1 / 0.92; }
+.escena .caja { position: absolute; inset: 12% 10% 6% 12%; border-radius: 14px; background: center / cover; box-shadow: 0 40px 70px -40px rgb(60 40 10 / .55); }
+.escena .bola { position: absolute; width: 23%; aspect-ratio: 1; border-radius: 50%; background: #fff center / 78% no-repeat; box-shadow: 0 18px 40px -18px rgb(60 40 10 / .45); border: 6px solid #fff; }
+.escena .tag { position: absolute; display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; border-radius: 99px; background: #fff; font-size: 13px; box-shadow: 0 14px 30px -18px rgb(60 40 10 / .5); }
+.escena .tag i { width: 22px; height: 22px; border-radius: 50%; background: var(--tinta); color: var(--papel); display: grid; place-items: center; font-style: normal; font-size: 11px; }
+@media (max-width: 767px) {
+  .intro { padding-block: 28px 44px; }
+  .intro .grid { grid-template-columns: 1fr; gap: 28px; }
+  .intro .escena { order: -1; }
+  .intro p.lead { font-size: 16px; margin-top: 18px; }
+  .intro .cta { width: 100%; min-width: 0; }
+}
+
+/* Tarjeta de producto elegible */
+.prod { position: relative; display: grid; grid-template-rows: auto auto; background: #fff; border-radius: 2px; box-shadow: 0 24px 50px -30px var(--tinte, rgb(60 40 10 / .5)); transition: translate .3s var(--ease), box-shadow .3s var(--ease); text-align: left; }
+.prod:hover { translate: 0 -3px; }
+.prod .foto { aspect-ratio: 1; background: center / 64% no-repeat; }
+.prod .info { display: grid; gap: 2px; padding: 14px 16px 16px; border-top: 1px solid rgb(46 42 34 / .08); }
+.prod .nombre { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.prod .precio { font-size: 14px; color: var(--suave); }
+.prod .marca { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgb(46 42 34 / .25); background: #fff; display: grid; place-items: center; }
+.prod.elegido { outline: 2px solid var(--tinta); outline-offset: -2px; }
+.prod.elegido .marca { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.prod.agotado { box-shadow: none; background: rgb(255 255 255 / .55); cursor: not-allowed; }
+.prod.agotado .foto { opacity: .45; filter: grayscale(.6); }
+.prod.agotado .marca { display: none; }
+.prod .sello { position: absolute; top: 12px; left: 12px; }
+.variantes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.variantes span { padding: 4px 10px; border-radius: 99px; border: 1px solid rgb(46 42 34 / .2); font-size: 12px; }
+.variantes span.on { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+
+.aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 12px; background: rgb(255 255 255 / .7); font-size: 14.5px; line-height: 1.45; }
+.aviso svg { flex: none; margin-top: 2px; }
+
+/* Opciones de packaging / personalizar */
+.opcion { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid rgb(46 42 34 / .12); text-align: left; }
+.opcion.on { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+.opcion .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgb(46 42 34 / .4); }
+.opcion.on .radio { border: 6px solid var(--tinta); }
+.opcion .check { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid rgb(46 42 34 / .4); display: grid; place-items: center; }
+.opcion.on .check { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcion b { font-weight: 500; display: block; }
+.opcion small { color: var(--suave); font-size: 13.5px; }
+.opcion.off { opacity: .55; }
+.campo { width: 100%; min-height: 92px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgb(46 42 34 / .2); background: var(--papel); font: inherit; font-size: 15px; resize: none; }

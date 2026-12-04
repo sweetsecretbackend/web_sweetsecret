@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B · La etiqueta</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  .taller { background: var(--papel); padding-block: 40px 80px; }
+  .tabs { display: flex; gap: 6px; padding: 5px; border-radius: 99px; background: var(--crema); width: max-content; }
+  .tabs span { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; border-radius: 99px; font-size: 12.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  .tabs .hecho { color: var(--tinta); }
+  .tabs .sin { color: rgb(107 97 81 / .7); text-decoration: line-through; }
+  .tabs .actual { background: var(--tinta); color: var(--papel); }
+  .zona { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 5vw; margin-top: 44px; align-items: start; }
+  .zona h2 { font-size: clamp(44px, 5vw, 84px); }
+  .zona h2 .cursiva { display: block; }
+  .zona .intro-paso { max-width: 460px; margin-top: 16px; color: var(--suave); font-size: 17px; }
+  .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 36px; }
+  .pack { display: grid; text-align: left; background: #fff; border-radius: 2px; box-shadow: 0 24px 50px -32px rgb(60 40 10 / .5); outline: 1px solid rgb(46 42 34 / .08); }
+  .pack.on { outline: 2px solid var(--tinta); }
+  .pack .foto { aspect-ratio: 4 / 3; background: center / cover; position: relative; }
+  .pack .foto .pastilla { position: absolute; top: 14px; left: 14px; background: #fff; }
+  .pack .txt { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; padding: 18px 20px 20px; }
+  .pack b { font-weight: 500; font-size: 18px; }
+  .pack small { grid-column: 1 / -1; color: var(--suave); font-size: 14px; }
+  .pack ul { grid-column: 1 / -1; list-style: none; padding: 0; margin-top: 8px; display: grid; gap: 4px; font-size: 14px; }
+  .pack li { display: flex; gap: 8px; align-items: center; }
+  .navpaso { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+  /* La etiqueta del regalo */
+  .etiqueta { position: sticky; top: 104px; }
+  .cordel { height: 34px; width: 2px; margin: 0 auto -6px; background: var(--cordel); border-radius: 2px; }
+  .tag { position: relative; padding: 38px 26px 26px; background: #fff; clip-path: polygon(14% 0, 86% 0, 100% 7%, 100% 100%, 0 100%, 0 7%); filter: drop-shadow(0 26px 30px rgb(60 40 10 / .18)); }
+  .tag::before { content: ""; position: absolute; top: 14px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--papel); box-shadow: inset 0 0 0 1.5px var(--cordel); }
+  .tag h3 { text-align: center; font-size: 30px; }
+  .tag .sub { text-align: center; font-size: 12px; color: var(--suave); margin-top: 6px; }
+  .lineas { list-style: none; padding: 0; margin-top: 22px; display: grid; }
+  .lineas li { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid rgb(46 42 34 / .1); font-size: 14px; }
+  .lineas .mini { width: 38px; height: 38px; border-radius: 50%; background: var(--crema) center / 75% no-repeat; display: grid; place-items: center; color: var(--suave); }
+  .lineas .r { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); font-weight: 600; }
+  .lineas .vacio { color: var(--suave); font-style: italic; }
+  .lineas .nueva { animation: imprime .7s var(--ease) both; }
+  @keyframes imprime { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  .suma { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px; margin-top: 4px; border-top: 1.5px dashed var(--cordel); }
+  .suma b { font-size: 26px; font-weight: 500; }
+  .tag .pildora { width: 100%; margin-top: 20px; }
+  .hoja-m { display: none; }
+  @media (max-width: 767px) {
+    .taller { padding-block: 20px 120px; }
+    .tabs { width: auto; overflow-x: auto; margin-inline: calc(var(--margen) * -1); border-radius: 0; padding-inline: var(--margen); background: transparent; border-bottom: 1px solid rgb(46 42 34 / .1); }
+    .tabs span { height: 36px; padding: 0 14px; white-space: nowrap; font-size: 11px; }
+    .zona { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+    .packs { grid-template-columns: 1fr; gap: 16px; margin-top: 22px; }
+    .etiqueta, .navpaso { display: none; }
+    .hoja-m { display: flex; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; border-radius: 18px; background: #fff; box-shadow: 0 20px 40px -16px rgb(30 20 10 / .45); }
+    .hoja-m .minis { display: flex; }
+    .hoja-m .minis span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; margin-left: -8px; background: var(--crema) center / 75% no-repeat; }
+    .hoja-m .minis span:first-child { margin-left: 0; }
+    .hoja-m .t { flex: 1; line-height: 1.2; font-size: 12px; color: var(--suave); }
+    .hoja-m .t b { display: block; font-size: 17px; font-weight: 500; color: var(--tinta); }
+    .hoja-m .pildora { height: 46px; padding-left: 16px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<script src="comun.js"></script>
+<script src="datos.js"></script>
+<main id="constructor" class="taller cont"></main>
+<script>
+  const linea = (img, rol, nombre, precio, extra = "") => `<li class="${extra}"><span class="mini" style="${img ? `background-image:url(${R2}${img})` : ""}">${img ? "" : ico(rol === "Delicia" ? "dulce" : rol === "Packaging" ? "caja" : "pluma", 16)}</span><span><span class="r">${rol}</span><br>${nombre}</span><span class="cifra">${precio}</span></li>`;
+  document.getElementById("constructor").innerHTML = `
+    <div class="tabs">
+      <span class="hecho">${ico("check", 13)}Vela</span><span class="hecho">${ico("check", 13)}Joya</span><span class="sin">Delicia</span><span class="actual">Packaging</span><span>Detalles</span>
+    </div>
+    <div class="zona">
+      <section>
+        <h2 class="titular">Su<span class="cursiva">caja</span></h2>
+        <p class="intro-paso">Las dos llevan relleno y lazo. La premium cierra con imán y se queda como caja para guardar cosas.</p>
+        <div class="packs">
+          <button class="pack"><span class="foto" style="background-image:url(${R2}caja2-fcbc445a.webp)"></span>
+            <span class="txt"><b>Estándar</b><span class="cifra">Incluido</span><small>Caja con lazo y relleno.</small></span></button>
+          <button class="pack on"><span class="foto" style="background-image:url(${R2}caja-envuelta-7e33adca.webp)"><span class="pastilla">${ico("check", 12)} Elegido</span></span>
+            <span class="txt"><b>Premium</b><span class="cifra">+ 5,00 €</span><small>Caja rígida con cierre magnético, lazo y relleno.</small></span></button>
+        </div>
+        <div class="navpaso">
+          <span class="pildora papel" style="padding-left:20px;min-width:160px"><span>Atrás</span></span>
+          <span class="pildora tinta" style="min-width:280px"><span>Siguiente: detalles</span><span class="circulo papel">${ico("flecha")}</span></span>
+        </div>
+      </section>
+      <aside class="etiqueta">
+        <div class="cordel"></div>
+        <div class="tag">
+          <h3 class="titular">Tu <span class="cursiva">regalo</span></h3>
+          <p class="sub">Se va escribiendo mientras eliges</p>
+          <ul class="lineas">
+            ${linea("vela1-54041131.webp", "Vela", "Ceras perfumadas · Jasmine", "18,90 €")}
+            ${linea("joya1-3487fda5.webp", "Joya", "Collar con estrella · Dorado", "34,00 €")}
+            ${linea(null, "Delicia", '<span class="vacio">Sin stock: no va en esta caja</span>', "—")}
+            ${linea("caja-envuelta-7e33adca.webp", "Packaging", "Premium, cierre magnético", "+ 5,00 €", "nueva")}
+          </ul>
+          <div class="suma"><span>Total</span><b class="cifra">57,90 €</b></div>
+          <span class="pildora tinta" style="opacity:.45"><span>Añadir a la cesta</span><span class="circulo papel">${ico("cesta")}</span></span>
+        </div>
+      </aside>
+    </div>
+    <div class="hoja-m">
+      <span class="minis"><span style="background-image:url(${R2}vela1-54041131.webp)"></span><span style="background-image:url(${R2}joya1-3487fda5.webp)"></span><span style="background-image:url(${R2}caja-envuelta-7e33adca.webp)"></span></span>
+      <span class="t"><b class="cifra">57,90 €</b>Ver tu regalo ${ico("sube", 12)}</span>
+      <span class="pildora tinta"><span>Siguiente</span><span class="circulo papel">${ico("flecha")}</span></span>
+    </div>`;
+</script>
+</body>
+</html>

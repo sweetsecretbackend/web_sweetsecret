@@ -59,6 +59,8 @@ export async function fulfillCheckout(sessionId: string): Promise<{ orderId: str
 
   const productDemand = new Map<string, number>();
   const boxDemand = new Map<string, number>();
+  // Fotos de regalo de este pedido (se enlazan a él para que la admin las descargue).
+  const photoIds: string[] = [];
   const add = (map: Map<string, number>, id: string, qty: number) => map.set(id, (map.get(id) ?? 0) + qty);
 
   const items = lineItems.data.flatMap((item) => {
@@ -77,6 +79,11 @@ export async function fulfillCheckout(sessionId: string): Promise<{ orderId: str
     try {
       selections = JSON.parse(m.selections ?? "[]");
     } catch {}
+    if (m.dedication) selections.push({ label: "Dedicatoria", value: m.dedication });
+    if (m.photo_id) {
+      selections.push({ label: "Foto", value: "Foto para imprimir" });
+      photoIds.push(m.photo_id);
+    }
 
     return [
       {
@@ -132,6 +139,10 @@ export async function fulfillCheckout(sessionId: string): Promise<{ orderId: str
         },
       });
 
+      if (photoIds.length) {
+        await tx.giftPhoto.updateMany({ where: { id: { in: photoIds }, orderId: null }, data: { orderId: created.id } });
+      }
+
       // Stock: nunca por debajo de 0 (una caja por encargo se vende sin stock;
       // un producto que se agotó mientras se pagaba queda en 0 y el pedido
       // sigue: lo resuelve la tienda).
@@ -151,6 +162,9 @@ export async function fulfillCheckout(sessionId: string): Promise<{ orderId: str
     throw err;
   }
 
+  await db.checkoutAttempt
+    .updateMany({ where: { id: session.id }, data: { status: "complete", orderId: order.id } })
+    .catch((err) => console.error("[pedidos] No se pudo apuntar el intento de pago:", err));
   console.log(`[pedidos] Pedido ${order.number} creado (sesión ${session.id}, ${items.length} líneas, ${order.total} €)`);
   // Los emails los manda quien lo ha creado (sendOrderEmails), sin hacer
   // esperar a la página de vuelta.

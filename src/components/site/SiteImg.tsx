@@ -51,6 +51,8 @@ export function SiteImg({
           fill
           sizes={sizes}
           priority={priority}
+          // Fotos del sitio (fondos grandes): más calidad que el resto.
+          quality={90}
           className={`object-cover ${className}`}
           style={{
             objectPosition: `${image.focalX}% ${image.focalY}%`,

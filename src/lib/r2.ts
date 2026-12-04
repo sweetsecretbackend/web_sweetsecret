@@ -1,5 +1,5 @@
 import "server-only";
-import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 const r2 = new S3Client({
   region: "auto",
@@ -94,6 +94,14 @@ export async function deleteImage(url: string): Promise<void> {
 /** URL pública de una clave de R2. */
 export const publicUrl = (key: string) => `${publicBase()}/${key}`;
 
+/** Lee del bucket público por la API (no por la URL pública): lo usa el
+ *  servidor para servir desde nuestro dominio lo que no pasa por el
+ *  optimizador de imágenes (las fotos de los emails, `/email-foto/…`). */
+export async function readPublic(key: string): Promise<{ body: Uint8Array; contentType: string }> {
+  const r = await r2.send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
+  return { body: await r.Body!.transformToByteArray(), contentType: r.ContentType ?? "application/octet-stream" };
+}
+
 /** Sube bytes ya preparados a una clave fija (p. ej. las versiones de las
  *  fotos para los emails, en `email/`, fuera de la galería). */
 export async function uploadBuffer(key: string, body: Buffer, contentType: string): Promise<string> {
@@ -101,4 +109,29 @@ export async function uploadBuffer(key: string, body: Buffer, contentType: strin
     new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }),
   );
   return publicUrl(key);
+}
+
+// ── Almacén privado: fotos de clientes para sus regalos ──
+// Nunca tiene acceso público: se sube desde el servidor y la admin la
+// descarga a través de la web (/api/admin/regalo-foto/[id]), con sesión.
+
+const privateBucket = () => {
+  const name = process.env.R2_PRIVATE_BUCKET_NAME;
+  if (!name) throw new Error("Falta R2_PRIVATE_BUCKET_NAME (almacén privado de las fotos de regalo).");
+  return name;
+};
+
+export const privateStorageReady = () => Boolean(process.env.R2_PRIVATE_BUCKET_NAME);
+
+export async function uploadPrivate(key: string, body: Buffer, contentType: string): Promise<void> {
+  await r2.send(new PutObjectCommand({ Bucket: privateBucket(), Key: key, Body: body, ContentType: contentType }));
+}
+
+export async function readPrivate(key: string) {
+  const r = await r2.send(new GetObjectCommand({ Bucket: privateBucket(), Key: key }));
+  return { body: r.Body, contentType: r.ContentType ?? "application/octet-stream", size: r.ContentLength };
+}
+
+export async function deletePrivate(key: string): Promise<void> {
+  await r2.send(new DeleteObjectCommand({ Bucket: privateBucket(), Key: key }));
 }

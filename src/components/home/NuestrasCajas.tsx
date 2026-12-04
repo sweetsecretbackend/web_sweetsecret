@@ -24,24 +24,24 @@ const AVAILABILITY = { stock: "En stock", encargo: "Por encargo", agotada: "Agot
 // el título y un carrusel de tarjetas grandes que entran deslizándose.
 export function NuestrasCajas({ boxes }: { boxes: HomeBox[] }) {
   return (
-    <section aria-labelledby="nuestras-cajas" className="pt-20 md:pt-28">
+    <section aria-labelledby="nuestras-cajas" className="pt-20 md:pt-[clamp(40px,6svh,112px)]">
       <div className="contenedor">
-        <div className="relative grid justify-items-center border-t border-cordel/50 pt-14 text-center md:pt-20">
-          <h2 id="nuestras-cajas" data-split className="titular text-[clamp(40px,5.4vw,80px)]">
+        <div className="relative grid justify-items-center border-t border-cordel/50 pt-14 text-center md:pt-[clamp(32px,5svh,80px)]">
+          <h2 id="nuestras-cajas" data-split className="titular text-[clamp(40px,min(5.4vw,8svh),80px)]">
             <Txt k="home.cajas.titulo" />
           </h2>
           <ArrowRight aria-hidden strokeWidth={1} className="absolute bottom-2 right-0 hidden size-5 rotate-90 md:block" />
         </div>
       </div>
 
-      <div className="mt-2 grid md:mt-20 md:h-svh md:min-h-[640px] md:grid-cols-2">
+      <div className="mt-2 grid md:mt-[clamp(24px,4svh,80px)] md:h-[80svh] md:min-h-[540px] md:grid-cols-2">
         <ScrollImage className="relative hidden bg-kraft md:block md:h-full">
           <SiteImg k="home.cajas" sizes="(min-width: 768px) 50vw, 100vw" />
         </ScrollImage>
 
-        <div className="grid min-w-0 content-center gap-6 py-6 md:gap-10 md:py-16">
+        <div className="grid min-w-0 content-center gap-6 py-6 md:gap-[clamp(16px,3.4svh,40px)] md:py-[clamp(24px,5svh,64px)]">
           <div className="hidden items-end justify-between gap-4 px-4 md:flex md:px-12 lg:px-16">
-            <h3 data-split className="titular text-[38px] md:text-[clamp(40px,3.6vw,56px)]">
+            <h3 data-split className="titular text-[38px] md:text-[clamp(36px,calc(var(--fit)*3.6),56px)]">
               <Txt k="home.cajas.subtitulo" />
             </h3>
             <Link href="/regalos" aria-label="Ver todos los regalos" className="mb-1">
@@ -78,7 +78,7 @@ function BoxCard({ box, index }: { box: HomeBox; index: number }) {
   // El envoltorio es la pieza del carrusel (imán y foco en móvil); el enlace
   // de dentro lleva la animación de entrada, para que no se pisen.
   return (
-    <div className="w-[76vw] max-w-[340px] shrink-0 snap-start md:w-[22vw] md:min-w-[260px]">
+    <div className="w-[76vw] max-w-[340px] shrink-0 snap-start md:w-[min(22vw,28svh)] md:min-w-[210px]">
       <Link
         href={`/cajas/${box.slug}`}
         data-reveal="right"

@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatEuros } from "@/lib/format";
 import { orderNumber, statusFor } from "@/lib/order-status";
+import { reconcileAttempts } from "@/lib/checkout-attempts";
 
 export const metadata: Metadata = { title: "Tus pedidos · Sweet Secret" };
 
@@ -23,6 +24,8 @@ const STATUS_LOOK: Record<string, string> = {
 export default async function PedidosPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login?next=/pedidos");
+  // Un pago que se quedó sin pedido (no volvió a la web y el webhook no llegó) aparece aquí.
+  await reconcileAttempts(session.user.id);
 
   const orders = await db.order.findMany({
     where: { userId: session.user.id },

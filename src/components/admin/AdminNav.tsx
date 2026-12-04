@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExternalLink, Gift, Images, LogOut, Package, Receipt, Tags } from "lucide-react";
+import { ExternalLink, Gift, Images, LogOut, Package, Receipt, Sparkles, Tags } from "lucide-react";
 import { logout } from "@/app/(cuenta)/actions";
 
 const LINKS = [
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/categorias", label: "Categorías", icon: Tags },
   { href: "/admin/cajas", label: "Cajas", icon: Gift },
+  { href: "/admin/regalos", label: "Crea tu regalo", icon: Sparkles },
   { href: "/admin/fotos", label: "Fotos", icon: Images },
   { href: "/admin/pedidos", label: "Pedidos", icon: Receipt },
 ];

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C · La carta</title>
+<link rel="stylesheet" href="base.css" />
+<style>
+  .chips { position: sticky; top: 80px; z-index: 20; display: flex; gap: 8px; padding-block: 14px; background: rgb(251 247 240 / .94); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(46 42 34 / .08); }
+  .chips span { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 99px; border: 1px solid rgb(46 42 34 / .18); font-size: 13px; white-space: nowrap; }
+  .chips .hecho { background: var(--crema); border-color: transparent; }
+  .chips .actual { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+  .chips small { color: var(--suave); }
+  .tanda { padding-block: 56px 8px; }
+  .tanda header { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  .tanda h2 { font-size: clamp(40px, 4.6vw, 72px); }
+  .tanda h2 .cursiva { margin-left: .15em; }
+  .tanda header p { color: var(--suave); margin-top: 10px; max-width: 420px; }
+  .tanda .estado { font-size: 13px; color: var(--suave); text-align: right; }
+  .fila { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 22px) / 4.3); gap: 22px; margin-top: 28px; overflow: hidden; padding-bottom: 36px; }
+  .packs, .detalles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; max-width: 900px; }
+  .opcion .mini { width: 56px; height: 56px; border-radius: 8px; background: center / cover; }
+  .opcion.pk { grid-template-columns: auto auto 1fr auto; }
+  .barra { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 22px; padding: 14px var(--margen); background: var(--tinta); color: var(--papel); margin-top: 60px; }
+  .barra .minis { display: flex; }
+  .barra .minis span { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--tinta); margin-left: -10px; background: var(--papel) center / 72% no-repeat; }
+  .barra .minis span:first-child { margin-left: 0; }
+  .barra .minis .h { background: transparent; border: 1px dashed rgb(251 247 240 / .35); }
+  .barra .t { flex: 1; font-size: 13px; color: rgb(251 247 240 / .7); }
+  .barra .t b { display: block; font-size: 20px; font-weight: 500; color: var(--papel); }
+  .barra .pildora { min-width: 280px; }
+  @media (max-width: 767px) {
+    .chips { top: 64px; overflow-x: auto; margin-inline: 0; }
+    .chips span { height: 34px; padding: 0 13px; font-size: 12px; }
+    .tanda { padding-block: 36px 0; }
+    .tanda header { display: block; }
+    .tanda .estado { text-align: left; margin-top: 8px; }
+    .fila { grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen); padding-bottom: 26px; margin-top: 20px; }
+    .packs, .detalles { grid-template-columns: 1fr; }
+    .barra { gap: 12px; padding: 10px 10px 10px 14px; }
+    .barra .minis span { width: 32px; height: 32px; }
+    .barra .pildora { min-width: 0; height: 46px; padding-left: 16px; gap: 8px; }
+    .barra .t { font-size: 0; }
+    .barra .t b { font-size: 18px; white-space: nowrap; }
+    .barra .pildora { font-size: 11px; }
+    .barra .pildora span:first-child { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<script src="comun.js"></script>
+<script src="datos.js"></script>
+<main id="constructor"></main>
+<script>
+  const tanda = (pre, cur, frase, estado, cuerpo, fondo = "") => `
+    <section class="tanda cont" style="${fondo}"><header><div><h2 class="titular">${pre}<span class="cursiva">${cur}</span></h2><p>${frase}</p></div><div class="estado">${estado}</div></header>${cuerpo}</section>`;
+  document.getElementById("constructor").innerHTML = `
+    <div class="chips cont"><span class="hecho">${ico("check", 13)}Vela <small>18,90 €</small></span><span class="actual">Joya</span><span>Delicia <small>sin stock</small></span><span>Packaging</span><span>Detalles</span></div>
+    ${tanda("Una", "vela", "Para encenderla y acordarse de quien se la regaló.", `${ico("check", 13)} Elegida: Ceras perfumadas · Jasmine`,
+      `<div class="fila">${card(P.velas[0], { elegido: true, variante: "Jasmine", tinte: "rgb(150 110 60 / .45)" })}${card(P.velas[1], { tinte: "rgb(150 110 60 / .45)" })}</div>`)}
+    ${tanda("Una", "joya", "Elige una, y su acabado si tiene varios.", "Opcional · una como máximo",
+      `<div class="fila">${P.joyas.map((j) => card(j, { tinte: "rgb(90 80 130 / .45)" })).join("")}</div>`)}
+    ${tanda("Una", "delicia", "El toque dulce del regalo.", "",
+      `<div class="aviso" style="margin-top:24px;background:var(--crema);max-width:720px">${ico("info", 18)}<span><b>Ahora mismo no nos quedan delicias.</b> Tu caja irá sin ella; si quieres una, vuelve en unos días.</span></div>
+       <div class="fila" style="grid-auto-columns:minmax(200px,260px)">${card(P.delicias[0])}</div>`)}
+    ${tanda("Su", "caja", "Las dos llevan relleno y lazo.", "Siempre una",
+      `<div class="packs">
+         <div class="opcion pk on"><span class="radio"></span><span class="mini" style="background-image:url(${R2}caja2-fcbc445a.webp)"></span><span><b>Estándar</b><small>Caja con lazo y relleno.</small></span><span class="cifra">Incluido</span></div>
+         <div class="opcion pk"><span class="radio"></span><span class="mini" style="background-image:url(${R2}caja-envuelta-7e33adca.webp)"></span><span><b>Premium</b><small>Cierre magnético, lazo y relleno.</small></span><span class="cifra">+ 5,00 €</span></div>
+       </div>`)}
+    ${tanda("Hazlo", "tuyo", "Todo opcional: una cosa, varias o ninguna.", "",
+      `<div class="detalles">
+         <div class="opcion"><span class="check"></span><span><b>Dedicatoria</b><small>La escribimos a mano en una tarjeta.</small></span><span class="cifra">+ 2,00 €</span></div>
+         <div class="opcion"><span class="check"></span><span><b>Foto impresa</b><small>Súbela y la imprimimos para tu caja.</small></span><span class="cifra">+ 3,00 €</span></div>
+         <div class="opcion off"><span class="check"></span><span><b>QR con vuestra canción</b><small>Próximamente</small></span><span></span></div>
+       </div>`)}
+    <div class="barra">
+      <span class="minis"><span style="background-image:url(${R2}vela1-54041131.webp)"></span><span class="h"></span><span class="h"></span></span>
+      <span class="t"><b class="cifra">18,90 €</b>1 pieza · packaging estándar incluido</span>
+      <span class="pildora papel" style="border:0"><span>Añadir a la cesta</span><span class="circulo tinta">${ico("cesta")}</span></span>
+    </div>`;
+</script>
+</body>
+</html>

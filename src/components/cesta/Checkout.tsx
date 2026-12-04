@@ -9,7 +9,7 @@ import { FREE_SHIPPING_THRESHOLD, getShippingCost } from "@/lib/shipping";
 import { formatEuros } from "@/lib/format";
 import { SPAIN_PROVINCES } from "@/lib/spain-provinces";
 import type { ShippingAddress } from "@/lib/types";
-import { createCheckoutSession, reviewCart } from "@/app/(tienda)/cesta/actions";
+import { createCheckoutSession, resumeCheckout, reviewCart } from "@/app/(tienda)/cesta/actions";
 import { FIELD_CLASS, Field, Notice, Submit } from "@/components/cuenta/AuthParts";
 
 // La cesta a pantalla completa (/cesta). Escritorio: las líneas a la izquierda
@@ -17,6 +17,11 @@ import { FIELD_CLASS, Field, Notice, Submit } from "@/components/cuenta/AuthPart
 // «Pagar» (lleva a Stripe). Móvil: una cosa debajo de otra.
 // Mientras se mira, el servidor revisa precio, stock y encargo de cada línea
 // (reviewCart) y la cesta se actualiza sola; al pagar se revisa otra vez.
+// Pagos: ver src/lib/checkout-attempts.ts (pagos sin pedido, cesta ya
+// pagada, «Pagar» repetido). Al volver atrás desde Stripe, la página se
+// recarga (el navegador la enseñaría congelada, con «Abriendo el pago…»).
+
+const confirmationUrl = (sessionId: string) => `/cesta/confirmado?session_id=${encodeURIComponent(sessionId)}`;
 
 const noop = () => () => {};
 
@@ -37,6 +42,40 @@ export function Checkout({
 
   const lines = useMemo(() => items.map((i) => ({ payload: i.payload, quantity: i.quantity })), [items]);
   const linesKey = JSON.stringify(lines);
+  const leaving = Boolean(state?.url || state?.paidSessionId);
+
+  // «Pagar» → a Stripe (o, si esta cesta ya estaba pagada, a su confirmación).
+  useEffect(() => {
+    if (state?.url) window.location.assign(state.url);
+    else if (state?.paidSessionId) window.location.assign(confirmationUrl(state.paidSessionId));
+  }, [state]);
+
+  // Volver atrás desde Stripe: el navegador puede enseñar la página tal cual
+  // la dejó (caché de atrás/adelante). Se recarga para revisarlo todo.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  // Al abrir la cesta: ¿hay pagos sin pedido? ¿Esta cesta ya está pagada?
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (!hydrated || !signedIn || lines.length === 0) return;
+    let live = true;
+    resumeCheckout(lines)
+      .then((r) => {
+        if (live && r.paidSessionId) window.location.replace(confirmationUrl(r.paidSessionId));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // Solo al abrir la cesta (y al entrar): no en cada cambio de cantidad.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, signedIn]);
 
   useEffect(() => {
     if (!hydrated || lines.length === 0) return;
@@ -209,8 +248,14 @@ export function Checkout({
 
               <div className="grid gap-4">
                 {state?.error && <Notice tone="error">{state.error}</Notice>}
-                <Submit pending="Abriendo el pago…" disabled={!!problem}>
-                  Pagar · <span className="cifra">{formatEuros(total + shipping)}</span>
+                <Submit pending="Abriendo el pago…" disabled={!!problem || leaving}>
+                  {leaving ? (
+                    "Abriendo el pago…"
+                  ) : (
+                    <>
+                      Pagar · <span className="cifra">{formatEuros(total + shipping)}</span>
+                    </>
+                  )}
                 </Submit>
                 <p className="flex items-start justify-center gap-2 text-center text-[12px] leading-relaxed text-tinta-suave">
                   <LockKeyhole aria-hidden strokeWidth={1.5} className="mt-0.5 size-3.5 flex-none" />

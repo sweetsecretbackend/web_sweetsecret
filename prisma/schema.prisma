@@ -284,6 +284,70 @@ model Order {
   @@map("orders")
 }
 
+// Extras opcionales de un regalo (constructor «Crea tu regalo» y cajas
+// personalizables): dedicatoria, foto impresa y QR musical. Las claves son
+// fijas (GIFT_EXTRAS en src/lib/gift.ts, con sus valores por defecto); la
+// admin cambia nombre, explicación, precio y si se ofrece. Sin fila, los de
+// por defecto.
+model GiftExtra {
+  key         String   @id
+  name        String
+  description String?
+  price       Decimal  @default(0) @db.Decimal(10, 2)
+  // false: se enseña como «Próximamente» y no se puede elegir.
+  enabled     Boolean  @default(true)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("gift_extras")
+}
+
+// Foto que sube un cliente para imprimirla en su regalo. El archivo va al
+// almacén PRIVADO de R2 (R2_PRIVATE_BUCKET), nunca al público; la admin la
+// descarga desde el pedido con un enlace que caduca. Sin pedido en 7 días,
+// se borra (npm run fotos:regalo:limpiar).
+model GiftPhoto {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  key       String   @unique
+  fileName  String   @map("file_name")
+  mimeType  String   @map("mime_type")
+  size      Int
+  width     Int
+  height    Int
+  orderId   String?  @map("order_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@map("gift_photos")
+}
+
+// Cada vez que alguien pulsa «Pagar» se abre una sesión de Stripe Checkout y
+// se apunta aquí. Sirve para no perder nunca un pago (si no vuelve a la web
+// y el webhook no llega, se encuentra el pago y se crea el pedido), para no
+// abrir otra sesión si ya hay una igual abierta y para no cobrar dos veces la
+// misma cesta (ver src/lib/checkout-attempts.ts). Sin relación con User a
+// propósito: es un registro técnico, se limpia solo por caducidad.
+model CheckoutAttempt {
+  // El id de la sesión de Stripe (cs_…).
+  id        String   @id
+  userId    String   @map("user_id")
+  // Huella de la cesta (líneas y cantidades) y de los datos del formulario.
+  cartKey   String   @map("cart_key")
+  formKey   String   @map("form_key")
+  url       String
+  expiresAt DateTime @map("expires_at")
+  // open → complete (pagado, con pedido) o expired.
+  status    String   @default("open")
+  // Pedido creado con este pago.
+  orderId   String?  @map("order_id")
+  // Ya se le dijo al navegador que vacíe la cesta (página de vuelta o aviso en /cesta).
+  cartClearedAt DateTime? @map("cart_cleared_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, status])
+  @@map("checkout_attempts")
+}
+
 enum OrderItemKind {
   PRODUCT
   BOX

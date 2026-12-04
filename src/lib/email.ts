@@ -59,9 +59,20 @@ async function sendEmail(to: string, subject: string, html: string) {
 // Se crea la primera vez y se guarda en `email/` de R2 (fuera de la galería),
 // con un nombre que sale de la foto original: si la admin cambia el logo, sale
 // otra versión.
+//
+// En el correo no se enlazan a R2 sino a nuestro dominio (`/email-foto/…`,
+// src/app/email-foto/[file]/route.ts): en España los bloqueos de LaLiga cortan
+// a ratos Cloudflare y, quien abriera el correo durante un partido, no vería
+// el logo ni las fotos. En local (localhost no se ve desde fuera) van a R2.
 
 const EMAIL_IMAGES_VERSION = "1";
 const madeImages = new Map<string, string>();
+
+function emailImageUrl(key: string): string {
+  const site = siteUrl();
+  const local = /^https?:\/\/(localhost|127\.|192\.168\.|10\.)/.test(site);
+  return local ? publicUrl(key) : `${site}/email-foto/${key.slice("email/".length)}`;
+}
 
 async function emailImage(src: string, kind: "logo" | "thumb"): Promise<string | null> {
   if (!src.startsWith("http")) return null;
@@ -71,8 +82,7 @@ async function emailImage(src: string, kind: "logo" | "thumb"): Promise<string |
   try {
     const hash = createHash("sha1").update(`${id}:${EMAIL_IMAGES_VERSION}`).digest("hex").slice(0, 16);
     const key = kind === "logo" ? `email/logo-${hash}.png` : `email/foto-${hash}.jpg`;
-    let url = publicUrl(key);
-    const exists = await fetch(url, { method: "HEAD" }).then((r) => r.ok, () => false);
+    const exists = await fetch(publicUrl(key), { method: "HEAD" }).then((r) => r.ok, () => false);
     if (!exists) {
       const input = Buffer.from(await (await fetch(src)).arrayBuffer());
       if (kind === "logo") {
@@ -81,12 +91,13 @@ async function emailImage(src: string, kind: "logo" | "thumb"): Promise<string |
         const [r, g, b] = [1, 3, 5].map((i) => parseInt(C.tinta.slice(i, i + 2), 16));
         for (let i = 0; i < data.length; i += 4) [data[i], data[i + 1], data[i + 2]] = [r, g, b];
         const png = await sharp(data, { raw: info }).flatten({ background: C.papel }).png({ compressionLevel: 9 }).toBuffer();
-        url = await uploadBuffer(key, png, "image/png");
+        await uploadBuffer(key, png, "image/png");
       } else {
         const jpg = await sharp(input).resize(112, 112, { fit: "cover" }).flatten({ background: C.crema }).jpeg({ quality: 82 }).toBuffer();
-        url = await uploadBuffer(key, jpg, "image/jpeg");
+        await uploadBuffer(key, jpg, "image/jpeg");
       }
     }
+    const url = emailImageUrl(key);
     madeImages.set(id, url);
     return url;
   } catch (err) {

@@ -11,6 +11,12 @@
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo.ts",
     "admin": "tsx prisma/admin.ts",
+    "fotos:regalo:limpiar": "tsx --conditions=react-server prisma/limpiar-fotos-regalo.mts",
+    "pagos:revisar": "tsx --conditions=react-server prisma/revisar-pagos.mts",
+    "prod": "node prisma/produccion.mjs",
+    "prod:db:push": "node prisma/produccion.mjs npx prisma db push",
+    "prod:seed": "node prisma/produccion.mjs npx tsx prisma/seed.ts",
+    "prod:admin": "node prisma/produccion.mjs npx tsx prisma/admin.ts",
     "fotos:limpiar": "tsx prisma/limpiar-fotos.ts",
     "fotos:importar": "tsx prisma/importar-fotos.ts"
   },

@@ -119,7 +119,7 @@ export function CartDrawer() {
                       className="flex w-fit items-center gap-1 text-[12px] font-medium underline decoration-tinta/30 underline-offset-[3px] transition-colors hover:decoration-tinta"
                     >
                       <Plus aria-hidden className="size-3" strokeWidth={2} />
-                      {item.kind === "box" ? "Otra con otra elección" : "Otro con otra opción"}
+                      {item.kind === "box" ? "Otra con otra elección" : item.kind === "custom" ? "Preparar otro regalo" : "Otro con otra opción"}
                     </Link>
                   )}
                   <p className="cifra text-[13px] text-tinta-suave">{formatEuros(item.unitPrice)}</p>

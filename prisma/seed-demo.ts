@@ -4,12 +4,16 @@
 // pruebas). Todo queda en la base de datos y es editable desde /admin.
 // Cada fila de demo usa un id fijo, así que se puede borrar de una vez.
 //
-//   npm run seed:demo             crea/actualiza la demo
-//   npm run seed:demo -- --remove borra todo lo de demo
+//   npm run seed:demo -- --forzar           crea/actualiza la demo (PISA datos reales: ver abajo)
+//   npm run seed:demo -- --forzar --remove  borra todo lo de demo
 //
 // Requiere haber ejecutado antes `npm run seed` (las cajas reales).
 import { config } from "dotenv";
 config({ path: ".env.local" });
+if (process.env.SS_PRODUCCION) {
+  console.error("La demo no se mete en producción: allí los productos los sube la dueña.");
+  process.exit(1);
+}
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
@@ -50,10 +54,9 @@ const PRODUCTS: DemoProduct[] = [
   { id: id(8), name: "Galletas de mantequilla", description: "Lata de galletas horneadas en pequeños lotes.", tag: "Para compartir", category: "delicias", price: 11.9, stock: 3, isOffer: true, imageUrl: "/dulces/dulce-2.jpg" },
 ];
 
-const PRESENTATIONS = [
-  { id: id(101), name: "Papel de seda y cinta", description: "Envuelto en papel de seda con cinta de raso.", price: 3.5, order: 0 },
-  { id: id(102), name: "Caja de regalo", description: "Caja rígida con papel de seda, cinta y tarjeta escrita a mano.", price: 7.9, order: 1 },
-];
+// Presentaciones de la demo antigua: ya no se crean (el packaging real,
+// Estándar y Premium, lo crea `npm run seed`); se siguen borrando si quedan.
+const PRESENTATIONS = [{ id: id(101) }, { id: id(102) }];
 
 // Precios, stock, ocasión, color y oferta provisionales de las cajas reales.
 type BoxDemo = { price: number; stock: number; imageUrl?: string; occasion: string; tint: string; isOffer?: boolean };
@@ -127,11 +130,7 @@ async function create() {
   }
   console.log(`✓ ${PRODUCTS.length} productos`);
 
-  for (const g of PRESENTATIONS) {
-    const data = { name: g.name, description: g.description, price: g.price, order: g.order };
-    await db.giftPresentation.upsert({ where: { id: g.id }, create: { id: g.id, ...data }, update: data });
-  }
-  console.log(`✓ ${PRESENTATIONS.length} presentaciones de regalo`);
+  await db.giftPresentation.deleteMany({ where: { id: { in: PRESENTATIONS.map((p) => p.id) } } });
 
   let optionN = 200;
   for (const [slug, demo] of Object.entries(BOX_DEMO)) {
@@ -167,6 +166,14 @@ async function create() {
   console.log(`✓ Imágenes del sitio: ${added} nuevas, ${SITE_IMAGES.length - added} ya estaban (no se tocan)`);
 }
 
+// PELIGRO: la demo reutiliza ids fijos que ya usan productos reales de la
+// base local (la dueña editó productos de la demo, p. ej. «Ceras perfumadas
+// Jasmine» es id(1)), y crear la demo los PISA; también pisa precio, stock y
+// foto de las cajas, y --remove borra imágenes del sitio. Solo con --forzar.
+if (!process.argv.includes("--forzar")) {
+  console.error("seed:demo pisa productos y cajas reales de esta base. Si de verdad quieres hacerlo: npm run seed:demo -- --forzar [--remove]");
+  process.exit(1);
+}
 (process.argv.includes("--remove") ? remove() : create())
   .catch((e) => {
     console.error(e);

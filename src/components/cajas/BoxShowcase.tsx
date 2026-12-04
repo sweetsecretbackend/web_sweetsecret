@@ -8,6 +8,8 @@ import { ANOTHER_LINE_EVENT, lineId, useCart } from "@/lib/cart-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import { formatEuros } from "@/lib/format";
 import type { BoxComponent, BoxTypeDetail, CartLinePayload } from "@/lib/types";
+import type { GiftExtra } from "@/lib/gift";
+import { PersonalizeOptions, personalizationTotal, type Personalization } from "@/components/crea/Personalizar";
 import { Txt } from "@/components/edit/SiteContent";
 import { CurvedArrow } from "@/components/ficha/CurvedArrow";
 import { AddedNotice } from "@/components/ficha/AddedNotice";
@@ -32,8 +34,14 @@ type Shown = { url: string | null; label: string | null };
 // incluido; cada componente «a elegir» se despliega con sus opciones en
 // tarjetas con foto. Al pasar por una opción, la foto grande la enseña; al
 // elegirla, se abre el siguiente componente pendiente.
-export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
+const NO_PERSONAL: Personalization = { dedicationOn: false, dedication: "", photoOn: false, photo: null };
+
+export function BoxShowcase({ box, extras = [], signedIn = false }: { box: BoxTypeDetail; extras?: GiftExtra[]; signedIn?: boolean }) {
   const { items, addItem, openCart } = useCart();
+  // Personalización (solo cajas personalizables): dedicatoria, foto, QR.
+  const [personal, setPersonal] = useState<Personalization>(NO_PERSONAL);
+  const personalTotal = personalizationTotal(extras, personal);
+  const unitPrice = (box.price ?? 0) + personalTotal.price;
   const choosable = box.components.filter((c) => c.options.length > 0);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<string | null>(choosable[0]?.id ?? null);
@@ -54,6 +62,7 @@ export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
     setMissing(null);
     setLastAdded(null);
     setQuantity(1);
+    setPersonal(NO_PERSONAL);
     const first = choosable[0];
     if (!first) return;
     setOpen(first.id);
@@ -110,6 +119,8 @@ export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
       kind: "box",
       boxTypeId: box.id,
       choices: choosable.map((c) => ({ componentId: c.id, optionId: choices[c.id] })),
+      ...(personalTotal.withDedication ? { dedication: personal.dedication.trim() } : {}),
+      ...(personalTotal.withPhoto ? { photoId: personal.photo!.id } : {}),
     };
     window.setTimeout(() => {
       addItem(
@@ -118,8 +129,12 @@ export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
           kind: "box",
           name: box.name,
           imageUrl: box.imageUrl,
-          unitPrice: box.price!,
-          selections: choosable.map((c) => ({ label: c.name, value: optionOf(c)!.name })),
+          unitPrice,
+          selections: [
+            ...choosable.map((c) => ({ label: c.name, value: optionOf(c)!.name })),
+            ...(personalTotal.withDedication ? [{ label: "Dedicatoria", value: personal.dedication.trim() }] : []),
+            ...(personalTotal.withPhoto ? [{ label: "Foto", value: "Foto para imprimir" }] : []),
+          ],
           payload,
           ...(choosable.length ? { href: `/cajas/${box.slug}` } : {}),
         },
@@ -330,12 +345,26 @@ export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
           )}
 
           {box.personalizationEnabled && (
-            <p className="flex items-center gap-2 text-[14px] text-tinta-suave">
-              <Sparkles aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
-              <span>
-                <Txt k="regalos.personalizar" />
-              </span>
-            </p>
+            <div className="grid gap-3">
+              <p className="flex items-center gap-2 text-[14px] text-tinta-suave">
+                <Sparkles aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+                <span>
+                  <Txt k="regalos.personalizar" />
+                </span>
+              </p>
+              {extras.length > 0 && (
+                <PersonalizeOptions
+                  extras={extras}
+                  value={personal}
+                  signedIn={signedIn}
+                  next={`/cajas/${box.slug}`}
+                  onChange={(patch) => {
+                    setPersonal((p) => ({ ...p, ...patch }));
+                    setLastAdded(null);
+                  }}
+                />
+              )}
+            </div>
           )}
 
           {noPrice || soldOut ? (
@@ -386,7 +415,7 @@ export function BoxShowcase({ box }: { box: BoxTypeDetail }) {
                         ? "Añadida"
                         : pending.length
                           ? `Elige ${pending.length === 1 ? pending[0].name.toLowerCase() : `${pending.length} cosas`} para añadirla`
-                          : `Añadir a la cesta · ${formatEuros(box.price! * quantity)}`}
+                          : `Añadir a la cesta · ${formatEuros(unitPrice * quantity)}`}
                 </span>
                 <span className="circulo circulo-papel size-11 md:size-[clamp(48px,3.5vw,64px)]">
                   {state === "adding" ? (
